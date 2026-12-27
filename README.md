@@ -68,7 +68,12 @@ See .env.example for the names:
   Free limits are per account and change over time.
 - CEREBRAS_API_KEY: Cerebras free tier, checked second.
   Default model llama-3.3-70b, override with CEREBRAS_MODEL.
-- FREEAI_API_KEY: free.ai key, checked third. A free account at
+- NVIDIA_API_KEY: NVIDIA NIM free endpoint key, checked third.
+  Default model meta/llama-3.3-70b-instruct, override with
+  NVIDIA_MODEL. The free endpoint at build.nvidia.com runs on
+  prototyping and evaluation terms, not a production licence, so
+  it seeds demo quality while paid rails remain the scale path.
+- FREEAI_API_KEY: free.ai key, checked fourth. A free account at
   free.ai gives 30,000 free tokens a day, so live research can run
   at zero cost for the demo and first users. Default model qwen3-8b,
   override with FREEAI_MODEL.
