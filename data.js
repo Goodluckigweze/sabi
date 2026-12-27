@@ -1318,6 +1318,20 @@ STRINGS.pcm.introText = "Free help for the tasks wey matter: CV, application let
     if (!/[.!?。]$/.test(STRINGS[code].welcome.trim())) STRINGS[code].welcome = STRINGS[code].welcome.trim() + ".";
   }
 });
+/* Intro overrides for the first language wave: Phase 1 shipped, so
+   intro copy must say research questions go to the server and voice
+   notes exist. The original blocks claimed nothing leaves the
+   phone, which stopped being true when live research landed. */
+Object.assign(STRINGS.zh, { introText: "为重要任务提供免费帮助：简历、申请信、考试主题、带来源的研究、你的语言语音笔记。为廉价手机和差网络而建。无需注册。研究问题会发送到服务器，其他内容留在你的手机上。" });
+Object.assign(STRINGS.ru, { introText: "Бесплатная помощь с важными задачами: резюме, заявление, темы экзаменов, исследование с источниками, голосовые заметки на вашем языке. Сделано для дешевых телефонов и плохой сети. Без регистрации. Вопросы исследования уходят на сервер, все остальное остается на телефоне." });
+Object.assign(STRINGS.hi, { introText: "महत्वपूर्ण कामों के लिए मुफ्त मदद: CV, आवेदन पत्र, परीक्षा विषय, स्रोतों सहित शोध, आपकी भाषा में वॉयस नोट। सस्ते फोन और खराब नेटवर्क के लिए बना है। कोई साइन अप नहीं। शोध प्रश्न सर्वर पर जाता है, बाकी सब आपके फोन पर रहता है।" });
+Object.assign(STRINGS.tr, { introText: "Onemli isler icin ucretsiz yardim: CV, basvuru mektubu, sinav konulari, kaynakli arastirma, dilinde sesli notlar. Ucuz telefonlar ve kotu ag icin yapildi. Kayit yok. Arastirma sorusu sunucuya gider, geri kalan her sey telefonunda kalir." });
+Object.assign(STRINGS.vi, { introText: "Tro giup mien phi cho cac viec quan trong: CV, thu xin viec, chu de thi, nghien cuu co nguon, ghi chu giong noi bang ngon ngu cua ban. Lam cho dien thoai re va mang yeu. Khong dang ky. Cau hoi nghien cuu di den may chu, phan con lai o tren dien thoai cua ban." });
+Object.assign(STRINGS.id, { introText: "Bantuan gratis untuk tugas penting: CV, surat lamaran, topik ujian, riset dengan sumber, catatan suara dalam bahasamu. Dibuat untuk ponsel murah dan jaringan buruk. Tanpa daftar. Pertanyaan riset pergi ke server, sisanya tetap di ponselmu." });
+Object.assign(STRINGS.ar, { introText: "مساعدة مجانية للمهام المهمة: السيرة الذاتية، خطاب التقديم، مواضيع الامتحان، بحث مع المصادر، ملاحظات صوتية بلغتك. مصمم للهواتف البسيطة والشبكات الضعيفة. بدون تسجيل. سؤال البحث يذهب إلى الخادم، وكل شيء آخر يبقى على هاتفك." });
+Object.assign(STRINGS.fr, { introText: "Aide gratuite pour les taches qui comptent : CV, lettre de candidature, sujets d'examen, recherche avec sources, notes vocales dans votre langue. Concu pour les telephones simples et les mauvais reseaux. Aucune inscription. La question de recherche va au serveur, tout le reste reste sur votre telephone." });
+Object.assign(STRINGS.es, { introText: "Ayuda gratuita para las tareas que importan: CV, carta de solicitud, temas de examen, investigacion con fuentes, notas de voz en tu idioma. Hecho para telefonos sencillos y mala red. Sin registro. La pregunta de investigacion va al servidor, todo lo demas queda en tu telefono." });
+Object.assign(STRINGS.pt, { introText: "Ajuda gratuita para as tarefas que importam: CV, carta de candidatura, temas de exame, pesquisa com fontes, notas de voz na sua lingua. Feito para telemoveis simples e rede fraca. Sem registo. A pergunta de pesquisa vai para o servidor, todo o resto fica no seu telemovel." });
 /* Credit-exhausted message, every language. */
 Object.assign(STRINGS.zh, { notEnough: "你今天的免费积分已用完。明天刷新。第二阶段质押 SENT 可获得更多每日积分。" });
 Object.assign(STRINGS.ru, { notEnough: "Ваши бесплатные кредиты на сегодня закончились. Они обновятся завтра. Во второй фазе стейкинг SENT даст больше ежедневных кредитов." });

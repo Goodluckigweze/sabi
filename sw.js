@@ -2,7 +2,7 @@
    first load, and updates land fast. HTML is network-first so new
    deploys show immediately when online. Static assets are
    stale-while-revalidate. API calls are never cached. */
-var CACHE = "sfd-v5";
+var CACHE = "sfd-v6";
 var SHELL = ["./", "index.html", "styles.css", "data.js", "agents.js", "app.js", "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", function (event) {
@@ -29,8 +29,10 @@ self.addEventListener("fetch", function (event) {
   if (isPage) {
     event.respondWith(
       fetch(event.request).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (cache) { cache.put("index.html", copy); });
+        if (res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (cache) { cache.put("index.html", copy); });
+        }
         return res;
       }).catch(function () {
         return caches.match("index.html");

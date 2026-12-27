@@ -4,7 +4,7 @@ Free daily-need AI chat in Pidgin and world languages, built for cheap phones an
 
 ## About
 
-Sentient Front Door is an open source front door for everyday AI help. It serves people the market skipped: a job seeker who needs a CV today, a student revising for WAEC or JAMB on a cheap Android phone, a trader who needs a formal letter without paying a cafe. The chat opens in Pidgin for Nigeria, with nineteen languages in the picker: Chinese, Russian, Hindi, Turkish, Vietnamese, Indonesian, Arabic, French, Spanish, Portuguese, Bengali, Urdu, Swahili, Japanese, Korean, German, Italian and English, ordered to prioritise languages of crypto-restricted and crypto-negative countries. Later phases add SENT staking for daily credits, burn for extra credits, agent transactions through MCP tools, an MPC wallet with spending limits, and signed receipts for every paid action. The code is open, the product runs on hardware people actually own, and user answers stay on the phone in this demo.
+Sentient Front Door is an open source front door for everyday AI help. It serves people the market skipped: a job seeker who needs a CV today, a student revising for WAEC or JAMB on a cheap Android phone, a trader who needs a formal letter without paying a cafe. The chat opens in Pidgin for Nigeria, with nineteen languages in the picker: Chinese, Russian, Hindi, Turkish, Vietnamese, Indonesian, Arabic, French, Spanish, Portuguese, Bengali, Urdu, Swahili, Japanese, Korean, German, Italian and English, ordered to prioritise languages of crypto-restricted and crypto-negative countries. Later phases add SENT staking for daily credits, burn for extra credits, agent transactions through MCP tools, an MPC wallet with spending limits, and signed receipts for every paid action. The code is open, the product runs on hardware people actually own, guided answers stay on the phone, and research questions go to the server for live answers with sources.
 
 Suggested repository description: Open source daily-need AI chat in Pidgin and world languages, built for cheap phones, with SENT stake and burn credits in later phases.
 
@@ -12,7 +12,7 @@ Suggested topics: open-source, ai-chat, pidgin, multilingual, pwa, sentient, web
 
 ## What works now, Phase 1 shipped
 
-- Chat interface built for cheap Android phones and bad network. No heavy frameworks, no build step, no backend, no paid APIs.
+- Chat interface built for cheap Android phones and bad network. No heavy frameworks and no build step. One small serverless function runs live research; everything else runs on the phone.
 - Language picker at first launch, nineteen languages in this order: Pidgin (Nigeria), Chinese, Russian, Hindi, Turkish, Vietnamese, Indonesian, Arabic, French, Spanish, Portuguese, Bengali, Urdu, Swahili, Japanese, Korean, German, Italian, English. The order prioritises languages of crypto-restricted and crypto-negative countries, where open AI access matters most. Switch any time from the header. Arabic and Urdu render right to left.
 - Full guided translation: main screens and every guided service question are translated for all nineteen languages. Translations are functional, native-speaker review continues as a quality pass, and the picker says so plainly. Exam topic content stays WAEC and JAMB English, as the exams themselves are.
 - Voice notes: microphone button in the composer uses browser speech recognition in the chosen language where supported, with a plain unsupported message where it is not. Every answer carries a speaker control that reads it aloud with browser text to speech. No voice service signup, no spend.
@@ -30,9 +30,9 @@ Suggested topics: open-source, ai-chat, pidgin, multilingual, pwa, sentient, web
 
 ## What is not shipped yet
 
-- No live AI model by default. CV, letter and exam services use real client side logic and a built in exam dataset. Research runs live only when a provider key is set on the server. With no key, research returns a clearly labelled offline demo answer from built in data, so the demo never breaks and never spends money.
+- CV, letter and exam services use real client side logic and a built in exam dataset, no model spend. Research runs live when a provider key is set on the server, as on the public demo. With no key, research returns a clearly labelled offline demo answer with keyless live sources listed, so the demo never breaks and never spends money. A demo fallback after a provider failure charges no credits.
 - No wallet, staking contract, burn flow, MCP tools or MPC signing yet. Those are phase 2 and phase 3, shown as mock UI so reviewers can see the shape.
-- No accounts and no analytics. Guided service answers stay on the phone. Research questions go to the serverless function only when deployed with a provider key, and the app labels live versus demo mode plainly.
+- No accounts and no analytics. Guided service answers stay on the phone. Research questions go to the serverless function, and the app labels live versus demo mode plainly.
 
 ## Roadmap
 

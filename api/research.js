@@ -230,8 +230,10 @@ function handleResearch(body, env) {
   var language = String((body && body.language) || "en").slice(0, 12);
   if (ALLOWED_LANGUAGES.indexOf(language) === -1) language = "en";
   /* Credits are client-reported in this demo, so cap the tier a
-     client can claim. Research costs 4 in the app. */
-  var credits = Math.min(8, Math.max(1, Number(body && body.credits) || 4));
+     client can claim at the app price. Research costs 4 in the app,
+     so no caller can claim the deep tier and drain the shared
+     free daily allowance faster than the product sells it. */
+  var credits = Math.min(4, Math.max(1, Number(body && body.credits) || 4));
   if (!question) {
     return Promise.resolve({ status: 400, json: { error: "Question is required." } });
   }
@@ -315,7 +317,10 @@ function handler(req, res) {
     res.status(405).json({ error: "Use POST." });
     return;
   }
-  var ip = String((req.headers && (req.headers["x-forwarded-for"] || req.headers["x-real-ip"])) || "unknown").split(",")[0].trim();
+  /* Prefer the platform-set real IP. The first forwarded-for entry
+     can be client-supplied, which would let one abuser rotate
+     buckets and dodge the rate limit. */
+  var ip = String((req.headers && (req.headers["x-real-ip"] || req.headers["x-forwarded-for"])) || "unknown").split(",")[0].trim();
   if (rateLimited(ip)) {
     res.status(429).json({ error: "Too many research requests. Please wait a minute." });
     return;

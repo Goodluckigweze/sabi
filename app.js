@@ -262,13 +262,31 @@
     traceBlock = null;
     setActiveAgent(null);
   }
+  /* Stored history is rendered HTML. Sanitise on restore so a
+     tampered localStorage entry cannot inject script, event
+     handlers or javascript links into the page. */
+  function sanitizeHistoryHtml(html) {
+    var tpl = document.createElement("template");
+    tpl.innerHTML = String(html || "");
+    tpl.content.querySelectorAll("script, iframe, object, embed, form, link, meta, base").forEach(function (el) { el.remove(); });
+    tpl.content.querySelectorAll("*").forEach(function (el) {
+      Array.prototype.slice.call(el.attributes).forEach(function (attr) {
+        var name = attr.name.toLowerCase();
+        var value = String(attr.value || "").trim().toLowerCase();
+        if (name.indexOf("on") === 0 || ((name === "href" || name === "src" || name === "xlink:href") && value.indexOf("javascript:") === 0)) {
+          el.removeAttribute(attr.name);
+        }
+      });
+    });
+    return tpl.innerHTML;
+  }
   function openChat(id) {
     saveCurrentChat();
     var chat = chats.filter(function (c) { return c.id === id; })[0];
     if (!chat) return;
     currentChatId = id;
     resetConversationState();
-    chatLog.innerHTML = chat.html || "";
+    chatLog.innerHTML = sanitizeHistoryHtml(chat.html);
     updateEmptyState();
     renderHistory();
     setChatTitle(chat.title || "Sentient Front Door");
@@ -692,14 +710,20 @@
       traceDone(working, out.mode === "live"
         ? agentName("research") + ": live model answered in about " + seconds + "s, tier " + (out.tier || "standard") + "."
         : agentName("research") + ": offline demo mode after about " + seconds + "s, labelled plainly. No key configured, no money spent.");
-      if (!spendCredits(COSTS.research)) { addMsg(t("notEnough"), "bot", "router"); return; }
+      /* Charge only for a live answer. A labelled demo fallback
+         after a provider failure costs the user nothing. */
+      var charged = 0;
+      if (out.mode === "live") {
+        if (!spendCredits(COSTS.research)) { addMsg(t("notEnough"), "bot", "router"); return; }
+        charged = COSTS.research;
+      }
       trace(t("guardName") + ": no money action in this task, nothing to block.");
       var body = out.answer;
       if (out.keyPoints && out.keyPoints.length) {
         body += "\n\nKey points:\n" + out.keyPoints.map(function (k) { return "- " + k; }).join("\n");
       }
       if (out.note) body += "\n\n" + out.note;
-      showResult("Research: " + question.slice(0, 80), body, "Ask and Research", COSTS.research, "research")
+      showResult("Research: " + question.slice(0, 80), body, "Ask and Research", charged, "research")
         .then(function () { showSources(out.sources || []); });
     });
   }
@@ -984,7 +1008,7 @@
   if (chats.length) {
     var latest = chats.slice().sort(function (a, b) { return b.ts - a.ts; })[0];
     currentChatId = latest.id;
-    chatLog.innerHTML = latest.html || "";
+    chatLog.innerHTML = sanitizeHistoryHtml(latest.html);
     setChatTitle(latest.title || "Sentient Front Door");
   } else {
     var first = { id: "c" + Date.now().toString(36), title: "New chat", ts: Date.now(), html: "" };
