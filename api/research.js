@@ -1,0 +1,233 @@
+/* Sentient Front Door research function.
+   Vercel-compatible serverless function. OpenDeepSearch-style flow,
+   adapted in our own code with attribution (Sentient OpenDeepSearch,
+   Apache License 2.0): plan sub-questions, search, synthesise an
+   answer in the chosen language with sources listed.
+
+   Keys come only from environment variables. No key is in code.
+   With no model key configured, the function returns a clearly
+   labelled offline demo answer from built-in data, so the demo
+   never breaks and never spends money.
+
+   Provider order: free.ai first, then OpenRouter, then Fireworks,
+   then honest labelled demo mode. A free.ai account gives 30,000
+   free tokens a day, which seeds live research at zero cost. The
+   daily allowance is shared across all users of the key, so the
+   cost governor caps stay hard.
+
+   Environment variables:
+     FREEAI_API_KEY       free.ai key, checked first
+     FREEAI_MODEL         optional free.ai model override
+                          (default qwen7b, the free tier model)
+     OPENROUTER_API_KEY   model provider key (OpenAI-compatible)
+     FIREWORKS_API_KEY    alternative model provider key
+     SEARCH_API_KEY       optional search provider key (Tavily-style)
+     MODEL_SMALL          optional small model name override
+     MODEL_STANDARD       optional standard model name override
+     MODEL_DEEP           optional deep model name override
+
+   Keys live only in environment variables, set in the Vercel
+   project settings. Never commit a real key to code or git.
+*/
+"use strict";
+
+var agents = require("../agents.js");
+
+var MAX_QUESTION_CHARS = 500;
+var MAX_SUB_QUESTIONS = 4;
+var MAX_SOURCES = 6;
+var TIMEOUT_MS = 25000;
+
+/* Cost governor: credits spent choose the model tier, with hard caps
+   on output size per tier. More credits, deeper model, never
+   unbounded. */
+function pickTier(credits) {
+  var c = Number(credits) || 0;
+  if (c >= 8) return { tier: "deep", maxTokens: 900 };
+  if (c >= 4) return { tier: "standard", maxTokens: 600 };
+  return { tier: "small", maxTokens: 350 };
+}
+
+function modelFor(tier, env, providerName) {
+  /* free.ai tiers stay conservative: the free account allowance is
+     30,000 tokens a day shared across all users, so every tier uses
+     the free tier model unless FREEAI_MODEL overrides it. Deeper
+     models belong behind burned credits on paid rails later. */
+  if (providerName === "free.ai") return env.FREEAI_MODEL || "qwen7b";
+  if (tier === "deep") return env.MODEL_DEEP || "openai/gpt-4o-mini";
+  if (tier === "standard") return env.MODEL_STANDARD || "openai/gpt-4o-mini";
+  return env.MODEL_SMALL || "openai/gpt-4o-mini";
+}
+
+function provider(env) {
+  if (env.FREEAI_API_KEY) {
+    return { name: "free.ai", url: "https://api.free.ai/v1/chat/", key: env.FREEAI_API_KEY };
+  }
+  if (env.OPENROUTER_API_KEY) {
+    return { name: "openrouter", url: "https://openrouter.ai/api/v1/chat/completions", key: env.OPENROUTER_API_KEY };
+  }
+  if (env.FIREWORKS_API_KEY) {
+    return { name: "fireworks", url: "https://api.fireworks.ai/inference/v1/chat/completions", key: env.FIREWORKS_API_KEY };
+  }
+  return null;
+}
+
+function fetchWithTimeout(url, options) {
+  var controller = new AbortController();
+  var timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
+  options.signal = controller.signal;
+  return fetch(url, options).finally(function () { clearTimeout(timer); });
+}
+
+function searchWeb(query, env) {
+  if (!env.SEARCH_API_KEY) return Promise.resolve([]);
+  return fetchWithTimeout("https://api.tavily.com/search", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      api_key: env.SEARCH_API_KEY,
+      query: query,
+      max_results: 3,
+      search_depth: "basic"
+    })
+  }).then(function (res) {
+    if (!res.ok) return [];
+    return res.json();
+  }).then(function (data) {
+    var results = (data && data.results) || [];
+    return results.map(function (r) {
+      return { title: r.title || r.url, url: r.url, snippet: (r.content || "").slice(0, 400) };
+    });
+  }).catch(function () { return []; });
+}
+
+function synthesise(question, subQuestions, sources, language, tierInfo, env) {
+  var p = provider(env);
+  var sourceText = sources.length
+    ? sources.map(function (s, i) {
+        return "[" + (i + 1) + "] " + s.title + " " + (s.url || "") + "\n" + (s.snippet || "");
+      }).join("\n\n")
+    : "No live sources were available. Answer from general knowledge and say so plainly.";
+  var prompt =
+    "Answer the research question in the language with code \"" + language + "\" " +
+    "(pcm means Nigerian Pidgin). Be clear and practical for a beginner. " +
+    "Use the sub-questions as structure. Cite sources by number like [1] when you use them. " +
+    "If sources are missing, say the answer is from general knowledge.\n\n" +
+    "Question: " + question + "\n\nSub-questions:\n- " + subQuestions.join("\n- ") +
+    "\n\nSources:\n" + sourceText;
+  var payload = {
+    model: modelFor(tierInfo.tier, env, p.name),
+    messages: [
+      { role: "system", content: "You are a careful research assistant. Never invent sources." },
+      { role: "user", content: prompt }
+    ]
+  };
+  /* OpenAI-compatible providers accept max_tokens. The verified
+     free.ai contract is messages plus model, so only send the cap
+     where it is known to be accepted, and enforce the output cap
+     locally for every provider. */
+  if (p.name !== "free.ai") payload.max_tokens = tierInfo.maxTokens;
+  return fetchWithTimeout(p.url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + p.key
+    },
+    body: JSON.stringify(payload)
+  }).then(function (res) {
+    if (!res.ok) throw new Error("Model provider returned " + res.status);
+    return res.json();
+  }).then(function (data) {
+    var text = data && data.choices && data.choices[0] &&
+      data.choices[0].message && data.choices[0].message.content;
+    if (!text) throw new Error("Model provider returned no answer");
+    /* Hard output cap, roughly four characters per token. */
+    return text.trim().slice(0, tierInfo.maxTokens * 4);
+  });
+}
+
+function handleResearch(body, env) {
+  env = env || process.env;
+  var question = String((body && body.question) || "").trim().slice(0, MAX_QUESTION_CHARS);
+  var language = String((body && body.language) || "en").slice(0, 12);
+  var credits = Number(body && body.credits) || 4;
+  if (!question) {
+    return Promise.resolve({ status: 400, json: { error: "Question is required." } });
+  }
+  var tierInfo = pickTier(credits);
+  var subQuestions = agents.planSubQuestions(question).slice(0, MAX_SUB_QUESTIONS);
+
+  if (!provider(env)) {
+    var demo = agents.demoResearch(question, language);
+    demo.tier = tierInfo.tier;
+    return Promise.resolve({ status: 200, json: demo });
+  }
+
+  var searches = subQuestions.slice(0, 2).map(function (sq) { return searchWeb(sq, env); });
+  return Promise.all(searches).then(function (batches) {
+    var seen = {};
+    var sources = [];
+    batches.forEach(function (batch) {
+      batch.forEach(function (s) {
+        if (s.url && !seen[s.url] && sources.length < MAX_SOURCES) {
+          seen[s.url] = true;
+          sources.push(s);
+        }
+      });
+    });
+    return synthesise(question, subQuestions, sources, language, tierInfo, env)
+      .then(function (answer) {
+        return {
+          status: 200,
+          json: {
+            mode: "live",
+            language: language,
+            question: question,
+            subQuestions: subQuestions,
+            answer: answer,
+            keyPoints: [],
+            sources: sources.map(function (s) { return { title: s.title, url: s.url }; }),
+            tier: tierInfo.tier,
+            provider: provider(env).name,
+            note: sources.length
+              ? "Live answer with sources listed."
+              : "Live model answer. No search key configured, so no live sources."
+          }
+        };
+      });
+  }).catch(function (err) {
+    /* Never break the demo: fall back to labelled demo mode. */
+    var demo = agents.demoResearch(question, language);
+    demo.tier = tierInfo.tier;
+    /* Error text is status only by construction. Strip any key
+       value defensively so a key can never leak into a response. */
+    var msg = String(err && err.message || err).slice(0, 120);
+    [env.FREEAI_API_KEY, env.OPENROUTER_API_KEY, env.FIREWORKS_API_KEY, env.SEARCH_API_KEY]
+      .forEach(function (k) { if (k) msg = msg.split(k).join("[redacted]"); });
+    demo.note = "Live research failed (" + msg +
+      "), so this is the labelled offline demo answer instead.";
+    return { status: 200, json: demo };
+  });
+}
+
+function handler(req, res) {
+  if (req.method !== "POST") {
+    res.status(405).json({ error: "Use POST." });
+    return;
+  }
+  var body = req.body;
+  if (typeof body === "string") {
+    try { body = JSON.parse(body); } catch (e) { body = {}; }
+  }
+  handleResearch(body || {}, process.env).then(function (out) {
+    res.status(out.status).json(out.json);
+  }).catch(function () {
+    res.status(500).json({ error: "Research failed. Please try again." });
+  });
+}
+
+module.exports = handler;
+module.exports.handleResearch = handleResearch;
+module.exports.pickTier = pickTier;
+module.exports.provider = provider;
+module.exports.modelFor = modelFor;
