@@ -18,10 +18,11 @@ Suggested topics: open-source, ai-chat, pidgin, multilingual, pwa, sentient, web
 - CV Builder: guided questions in chat, formatted CV at the end, copy or download as text.
 - Application Letter: guided questions, formal letter ready to submit, copy or download.
 - Exam Explainer: WAEC and JAMB topics across eight subjects, simple explanation, key points, practice question with answer reveal.
-- Daily free credits: 20 per day, stored on the phone, refreshed daily. CV costs 5, letter costs 3, exam topic costs 1.
+- Daily free credits: 20 per day, stored on the phone, refreshed daily. CV costs 5, letter costs 3, exam topic costs 1, research costs 4.
 - Receipt card after every completed task: task name, task ID, time, credits spent, and a client side proof hash of the result.
 - Installable PWA feel: web app manifest plus service worker, so the app shell works offline after first load.
 - Stake and burn panel as a clearly marked phase 2 preview with mock state only. No wallet connection, no real transactions.
+- Roadmap panel in the app listing every pending feature with an honest phase label: stake and burn credits, live sources, voice notes, full native-reviewed translation, more languages, MCP agent transactions, MPC wallet, guard checks, signed on-chain receipts, builder services and earnings. Nothing on the roadmap claims to be live.
 - Agent layer plugged in: a router agent reads the chosen language and intent, then routes to a specialist. Specialists are open skill cards in the skills folder, following the EvoSkill pattern from Sentient (Apache License 2.0) with attribution.
 - Ask and Research service: splits a question into sub-questions, searches when a search key is configured, and synthesises an answer in the chosen language with sources listed. The flow adapts the OpenDeepSearch approach from Sentient (Apache License 2.0) in our own code, with attribution. Agent activity lines in chat show the router and specialist steps in plain words.
 - Guard check stub stands before every future money action. In this demo it blocks stake and burn plainly, because they are phase 2 preview only.
@@ -30,7 +31,7 @@ Suggested topics: open-source, ai-chat, pidgin, multilingual, pwa, sentient, web
 
 - No live AI model by default. CV, letter and exam services use real client side logic and a built in exam dataset. Research runs live only when a provider key is set on the server. With no key, research returns a clearly labelled offline demo answer from built in data, so the demo never breaks and never spends money.
 - No wallet, staking contract, burn flow, MCP tools or MPC signing yet. Those are phase 2 and phase 3, shown as mock UI so reviewers can see the shape.
-- No accounts, no server, no analytics. Answers never leave the phone.
+- No accounts and no analytics. Guided service answers stay on the phone. Research questions go to the serverless function only when deployed with a provider key, and the app labels live versus demo mode plainly.
 
 ## Roadmap
 
@@ -110,6 +111,7 @@ With no key set, nothing is called and nothing is spent.
 - skills/: open specialist skill cards, EvoSkill pattern with attribution
 - api/research.js: Vercel serverless research function, keys from environment only
 - .env.example: environment variable names, no real keys
+- vercel.json: security headers for the Vercel deployment
 - manifest.webmanifest: installable app metadata
 - sw.js: offline app shell cache
 - icon.svg: app icon

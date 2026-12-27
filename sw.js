@@ -1,6 +1,8 @@
-/* Sentient Front Door service worker: cache the app shell so the demo
-   keeps working offline after first load. */
-var CACHE = "sfd-v2";
+/* Sentient Front Door service worker: app shell works offline after
+   first load, and updates land fast. HTML is network-first so new
+   deploys show immediately when online. Static assets are
+   stale-while-revalidate. API calls are never cached. */
+var CACHE = "sfd-v3";
 var SHELL = ["./", "index.html", "styles.css", "data.js", "agents.js", "app.js", "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", function (event) {
@@ -21,10 +23,31 @@ self.addEventListener("activate", function (event) {
 
 self.addEventListener("fetch", function (event) {
   if (event.request.method !== "GET") return;
-  if (event.request.url.indexOf("/api/") !== -1) return;
+  var url = new URL(event.request.url);
+  if (url.pathname.indexOf("/api/") !== -1) return;
+  var isPage = event.request.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/");
+  if (isPage) {
+    event.respondWith(
+      fetch(event.request).then(function (res) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (cache) { cache.put("index.html", copy); });
+        return res;
+      }).catch(function () {
+        return caches.match("index.html");
+      })
+    );
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then(function (cached) {
-      return cached || fetch(event.request);
+      var network = fetch(event.request).then(function (res) {
+        if (res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (cache) { cache.put(event.request, copy); });
+        }
+        return res;
+      }).catch(function () { return cached; });
+      return cached || network;
     })
   );
 });

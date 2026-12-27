@@ -371,6 +371,31 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
 }
 .stake-note { font-size: 0.87rem; color: var(--stake-muted); margin: 18px 0 0; }
 
+/* ---------- roadmap panel ---------- */
+.roadmap-panel {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-lg); padding: 28px 24px; box-shadow: var(--shadow-md);
+  transition: background-color 320ms var(--ease), border-color 320ms var(--ease);
+}
+.roadmap-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.roadmap-head h2 { margin: 0; color: var(--ink); font-size: 1.5rem; font-weight: 800; }
+.roadmap-intro { color: var(--muted); max-width: 68ch; margin: 12px 0 6px; }
+.roadmap-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.roadmap-list li {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  background: var(--surface-2); border: 1px dashed var(--line-strong);
+  border-radius: var(--radius); padding: 16px 18px;
+  transition: background-color 320ms var(--ease), border-color 320ms var(--ease);
+}
+.roadmap-list strong { display: block; color: var(--ink); font-size: 0.98rem; margin-bottom: 4px; }
+.roadmap-list li span { color: var(--muted); font-size: 0.88rem; }
+.roadmap-phase {
+  flex: none; background: var(--gold-soft); color: var(--gold-ink);
+  font-weight: 800; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase;
+  border-radius: 999px; padding: 5px 11px; white-space: nowrap;
+}
+@media (max-width: 680px) { .roadmap-list { grid-template-columns: 1fr; } }
+
 .foot { color: var(--muted); font-size: 0.92rem; }
 .foot p { margin: 0; }
 

@@ -34,6 +34,22 @@
 var agents = require("../agents.js");
 
 var MAX_QUESTION_CHARS = 500;
+var ALLOWED_LANGUAGES = ["pcm", "zh", "ru", "hi", "tr", "vi", "id", "ar", "fr", "es", "pt", "en"];
+/* Simple in-memory rate limit per instance. Protects the shared
+   free daily allowance from one abusive client. Serverless
+   instances reset, so this is a brake, not a wall. */
+var RATE_WINDOW_MS = 60000;
+var RATE_MAX = 10;
+var rateBuckets = {};
+function rateLimited(ip) {
+  var now = Date.now();
+  var bucket = rateBuckets[ip] || [];
+  bucket = bucket.filter(function (ts) { return now - ts < RATE_WINDOW_MS; });
+  bucket.push(now);
+  rateBuckets[ip] = bucket;
+  if (Object.keys(rateBuckets).length > 5000) rateBuckets = {};
+  return bucket.length > RATE_MAX;
+}
 var MAX_SUB_QUESTIONS = 4;
 var MAX_SOURCES = 6;
 var TIMEOUT_MS = 25000;
@@ -150,7 +166,10 @@ function handleResearch(body, env) {
   env = env || process.env;
   var question = String((body && body.question) || "").trim().slice(0, MAX_QUESTION_CHARS);
   var language = String((body && body.language) || "en").slice(0, 12);
-  var credits = Number(body && body.credits) || 4;
+  if (ALLOWED_LANGUAGES.indexOf(language) === -1) language = "en";
+  /* Credits are client-reported in this demo, so cap the tier a
+     client can claim. Research costs 4 in the app. */
+  var credits = Math.min(8, Math.max(1, Number(body && body.credits) || 4));
   if (!question) {
     return Promise.resolve({ status: 400, json: { error: "Question is required." } });
   }
@@ -213,6 +232,16 @@ function handleResearch(body, env) {
 function handler(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "Use POST." });
+    return;
+  }
+  var ip = String((req.headers && (req.headers["x-forwarded-for"] || req.headers["x-real-ip"])) || "unknown").split(",")[0].trim();
+  if (rateLimited(ip)) {
+    res.status(429).json({ error: "Too many research requests. Please wait a minute." });
+    return;
+  }
+  var contentLength = Number(req.headers && req.headers["content-length"]) || 0;
+  if (contentLength > 8192) {
+    res.status(413).json({ error: "Request too large." });
     return;
   }
   var body = req.body;

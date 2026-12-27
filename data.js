@@ -3,9 +3,9 @@
 
 var STRINGS = {
   en: {
-    brandSub: "Daily-need AI, Pidgin and English",
+    brandSub: "Daily-need AI, Pidgin and world languages",
     introTitle: "What do you need today?",
-    introText: "Free help for the tasks that matter: CV, application letter, exam topics. Built for cheap phones and bad network. No sign up, and in this demo nothing leaves your phone.",
+    introText: "Free help for the tasks that matter: CV, application letter, exam topics, research with sources. Built for cheap phones and bad network. No sign up, and in this demo nothing leaves your phone.",
     creditLabel: "Daily free credits",
     creditLeft: "of 20 left",
     creditNote: "Credits refresh every day. Stake SENT for more daily credits is coming in phase 2.",
@@ -26,9 +26,9 @@ var STRINGS = {
     showAnswer: "Show answer"
   },
   pcm: {
-    brandSub: "Daily-need AI, Pidgin and English",
+    brandSub: "Daily-need AI, Pidgin and world languages",
     introTitle: "Wetin you need today?",
-    introText: "Free help for the tasks wey matter: CV, application letter, exam topics. E dey work for cheap phone, even when network no good. No sign up, nothing dey leave your phone for this demo.",
+    introText: "Free help for the tasks wey matter: CV, application letter, exam topics, research with sources. E dey work for cheap phone, even when network no good. No sign up, nothing dey leave your phone for this demo.",
     creditLabel: "Daily free credits",
     creditLeft: "of 20 remain",
     creditNote: "Credits refresh every day. Stake SENT for more daily credits dey come for phase 2.",

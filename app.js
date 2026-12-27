@@ -1,12 +1,18 @@
-/* Sentient Front Door MVP v0.
-   Front door only: chat, three client-side services, daily free credits,
-   mock stake/burn panel, receipt cards. No backend, no wallet, no network. */
+/* Sentient Front Door MVP.
+   Chat, four services, daily free credits, mock stake/burn panel,
+   roadmap panel, receipt cards. Research calls api/research when
+   deployed with a provider key, and falls back to labelled demo
+   mode otherwise. No wallet in this phase. */
 (function () {
   "use strict";
 
   var DAILY_CREDITS = 20;
   var COSTS = { cv: 5, letter: 3, exam: 1, research: 4 };
-  var lang = localStorage.getItem("sfd-lang") || "pcm";
+  var lang = "pcm";
+  try {
+    var savedLang = localStorage.getItem("sfd-lang");
+    if (savedLang && LANGUAGES.some(function (l) { return l.code === savedLang; })) lang = savedLang;
+  } catch (e) { /* private mode, default Pidgin */ }
   var flow = null; /* active guided flow: {service, step, answers} */
 
   var chatLog = document.getElementById("chatLog");
@@ -36,13 +42,17 @@
   function loadCredits() {
     try {
       var raw = JSON.parse(localStorage.getItem("sfd-credits") || "null");
-      if (raw && raw.date === todayKey() && typeof raw.left === "number") return raw.left;
+      if (raw && raw.date === todayKey() && typeof raw.left === "number" && isFinite(raw.left)) {
+        return Math.max(0, Math.min(DAILY_CREDITS, Math.floor(raw.left)));
+      }
     } catch (e) { /* fresh start */ }
     return DAILY_CREDITS;
   }
   var creditsLeft = loadCredits();
   function saveCredits() {
-    localStorage.setItem("sfd-credits", JSON.stringify({ date: todayKey(), left: creditsLeft }));
+    try {
+      localStorage.setItem("sfd-credits", JSON.stringify({ date: todayKey(), left: creditsLeft }));
+    } catch (e) { /* private mode, credits live for this session */ }
   }
   function renderCredits() {
     document.getElementById("creditCount").textContent = creditsLeft;
@@ -336,8 +346,11 @@
     chatInput.focus();
   }
 
+  var researchInFlight = false;
   function runResearch(question) {
+    if (researchInFlight) { addMsg(lang === "pcm" ? "Research still dey run, wait small." : "Research is still running, please wait.", "bot"); return; }
     if (creditsLeft < COSTS.research) { addMsg(t("notEnough"), "bot"); return; }
+    researchInFlight = true;
     var skill = window.SFD_AGENTS.SKILLS.research;
     addActivity("Router agent: research question, language " + lang +
       ". Specialist: " + skill.name + " (" + skill.card + ").");
@@ -356,6 +369,7 @@
       /* Static hosting or offline: labelled demo answer, never breaks. */
       return window.SFD_AGENTS.demoResearch(question, lang);
     }).then(function (out) {
+      researchInFlight = false;
       working.remove();
       if (!spendCredits(COSTS.research)) { addMsg(t("notEnough"), "bot"); return; }
       addActivity(out.mode === "live"
@@ -377,8 +391,9 @@
     div.className = "sources";
     var html = "<h4>" + (lang === "pcm" ? "Sources" : "Sources") + "</h4><ul>";
     sources.forEach(function (s) {
-      html += "<li>" + (s.url
-        ? "<a href=\"" + esc(s.url) + "\" target=\"_blank\" rel=\"noopener\">" + esc(s.title) + "</a>"
+      var safeUrl = /^https?:\/\//i.test(String(s.url || "")) ? s.url : null;
+      html += "<li>" + (safeUrl
+        ? "<a href=\"" + esc(safeUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + esc(s.title) + "</a>"
         : esc(s.title)) + "</li>";
     });
     html += "</ul>";
@@ -429,12 +444,8 @@
       var matchSubject = subjects.filter(function (x) { return x.toLowerCase() === text.toLowerCase(); })[0];
       if (flow.step === "subject" && matchSubject) {
         quickReplies.innerHTML = "";
-        flow.answers.subject = matchSubject;
-        flow.step = "topic";
-        addMsg(lang === "pcm" ? "Good. Pick topic:" : "Good. Pick a topic:", "bot");
-        setQuickReplies(EXAM_DATA[matchSubject].map(function (x) { return x.topic; }), function () {});
-        /* rebind properly through startExam path */
         flow = null;
+        addMsg(lang === "pcm" ? "Good. Pick topic:" : "Good. Pick a topic:", "bot");
         startExamWithSubject(matchSubject);
         return;
       }
@@ -536,7 +547,7 @@
       b.innerHTML = "<span>" + esc(l.name) + "</span><span class=\"native\">" + esc(l.native) + "</span>";
       b.addEventListener("click", function () {
         lang = l.code;
-        localStorage.setItem("sfd-lang", lang);
+        try { localStorage.setItem("sfd-lang", lang); } catch (e) { /* private mode */ }
         langPicker.hidden = true;
         applyLanguage();
         addMsg(t("welcome"), "bot");
@@ -553,6 +564,12 @@
   });
   langPicker.addEventListener("click", function (e) {
     if (e.target === langPicker) langPicker.hidden = true;
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !langPicker.hidden) {
+      langPicker.hidden = true;
+      document.getElementById("langToggle").focus();
+    }
   });
 
   /* ---------- mock stake and burn ---------- */
@@ -574,7 +591,9 @@
   applyLanguage();
   renderStake();
   addMsg(t("welcome"), "bot");
-  if (!localStorage.getItem("sfd-lang")) {
+  var hasSavedLang = false;
+  try { hasSavedLang = !!localStorage.getItem("sfd-lang"); } catch (e) { hasSavedLang = false; }
+  if (!hasSavedLang) {
     renderLangOptions();
     langPicker.hidden = false;
   }
