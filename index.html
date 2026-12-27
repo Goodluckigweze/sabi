@@ -21,87 +21,75 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="var(--brand)"/><path d="M10 22V10h5.2a4.6 4.6 0 0 1 0 9.2H12" fill="none" stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round"/><path d="M12 22h10" stroke="var(--brand-ink)" stroke-width="2.6" stroke-linecap="round"/></svg>
-    <div class="brand-text">
-      <strong>Sentient Front Door</strong>
-      <span id="brandSub">Daily-need AI, Pidgin and English</span>
+<div class="app-shell">
+  <aside id="sidebar" class="sidebar" aria-label="Chat history">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="var(--brand)"/><path d="M10 22V10h5.2a4.6 4.6 0 0 1 0 9.2H12" fill="none" stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round"/><path d="M12 22h10" stroke="var(--brand-ink)" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <div class="brand-text"><strong>Sentient Front Door</strong><span id="brandSub">Daily-need AI, Pidgin and world languages</span></div>
+      <button id="drawerClose" class="icon-btn drawer-close" type="button" aria-label="Close history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
-  </div>
-  <div class="top-actions">
-    <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
-      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
-      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+    <button id="newChatBtn" class="new-chat" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <span data-i18n="newChat">New chat</span>
     </button>
-    <button id="langToggle" class="lang-toggle" type="button" aria-label="Choose language">Pidgin</button>
-    <div class="credit-pill" title="Daily free credits">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v10M9 9.5c0-1 1.3-1.5 3-1.5s3 .6 3 1.7c0 2.6-6 1.4-6 4 0 1.1 1.3 1.8 3 1.8s3-.6 3-1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <span id="creditCount">20</span>
-    </div>
-  </div>
-</header>
-
-<main class="layout">
-  <section class="intro">
-    <h1 id="introTitle">Wetin you need today?</h1>
-    <p id="introText">Free help for the tasks wey matter: CV, application letter, exam topics, research with sources. E dey work for cheap phone, even when network no good. No sign up, nothing dey leave your phone for this demo.</p>
-    <div class="credit-bar-wrap">
-      <div class="credit-bar-labels">
-        <span id="creditLabel">Daily free credits</span>
-        <span id="creditText">20 of 20 left</span>
-      </div>
+    <h2 class="history-title" data-i18n="historyTitle">Chats</h2>
+    <nav id="historyList" class="history-list" aria-label="Saved conversations"></nav>
+    <div class="sidebar-profile">
+      <p class="agents-online"><span class="online-dot" aria-hidden="true"></span><span data-i18n="agentsOnline">5 agents online, 1 in preview</span></p>
+      <div class="credit-bar-labels"><span id="creditLabel">Daily free credits</span><span id="creditText">20 of 20 left</span></div>
       <div class="credit-bar"><div id="creditFill"></div></div>
       <p class="credit-note" id="creditNote">Credits refresh every day. Stake SENT for more daily credits dey come for phase 2.</p>
+      <button id="roadmapBtn" class="profile-btn" type="button" data-i18n="roadmapBtn">Roadmap and SENT credits</button>
+      <p class="foot-note" id="footText">Open source demo. Your answers stay for your phone. Receipts prove every completed task.</p>
     </div>
-  </section>
+  </aside>
+  <div id="scrim" class="scrim" hidden></div>
 
-  <section class="services" aria-label="Services">
-    <button class="service-card" type="button" data-service="cv">
-      <span class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="9" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 17c.7-1.8 2-2.6 3.5-2.6s2.8.8 3.5 2.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-      <span class="service-name" data-i18n="cvName">CV Builder</span>
-      <span class="service-desc" data-i18n="cvDesc">Answer small questions, collect clean CV</span>
-      <span class="service-cost">5 credits</span>
-    </button>
-    <button class="service-card" type="button" data-service="letter">
-      <span class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4 8 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <span class="service-name" data-i18n="letterName">Application Letter</span>
-      <span class="service-desc" data-i18n="letterDesc">Formal letter wey ready to submit</span>
-      <span class="service-cost">3 credits</span>
-    </button>
-    <button class="service-card" type="button" data-service="exam">
-      <span class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 19a2 2 0 0 1 2-2h13" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 7h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-      <span class="service-name" data-i18n="examName">Exam Explainer</span>
-      <span class="service-desc" data-i18n="examDesc">WAEC and JAMB topics, simple breakdown</span>
-      <span class="service-cost">1 credit</span>
-    </button>
-    <button class="service-card" type="button" data-service="research">
-      <span class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 10.5h5M10.5 8v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
-      <span class="service-name" data-i18n="researchName">Ask and Research</span>
-      <span class="service-desc" data-i18n="researchDesc">Ask anything, get answer with sources</span>
-      <span class="service-cost">4 credits</span>
-    </button>
-  </section>
-
-  <section class="chat-panel" aria-label="Chat">
-    <div id="chatLog" class="chat-log" aria-live="polite"></div>
-    <div id="quickReplies" class="quick-replies"></div>
-    <div class="composer">
-      <div class="service-shortcuts" aria-label="Service shortcuts">
-        <button type="button" data-service-chip="cv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="9" r="2.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8.5 17c.7-1.8 2-2.6 3.5-2.6s2.8.8 3.5 2.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span data-i18n="cvName">CV Builder</span></button>
-        <button type="button" data-service-chip="letter"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m4 8 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="letterName">Application Letter</span></button>
-        <button type="button" data-service-chip="exam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M4 19a2 2 0 0 1 2-2h13" fill="none" stroke="currentColor" stroke-width="1.9"/></svg><span data-i18n="examName">Exam Explainer</span></button>
-        <button type="button" data-service-chip="research"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span data-i18n="researchName">Ask and Research</span></button>
+  <main class="chat-main">
+    <header class="topbar">
+      <div class="top-left">
+        <button id="drawerBtn" class="icon-btn drawer-btn" type="button" aria-label="Open chat history" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <div class="chat-heading"><strong id="chatTitle">Sentient Front Door</strong><span id="chatSubtitle" data-i18n="agentsOnline">5 agents online, 1 in preview</span></div>
       </div>
-    <form id="chatForm" class="chat-form">
-      <input id="chatInput" type="text" autocomplete="off" placeholder="Type here..." aria-label="Message">
-      <button id="sendBtn" type="submit" aria-label="Send">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-4.5 16-3.2-6.8z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12.3 13.2 20 4" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>
-      </button>
-    </form>
-    </div>
-  </section>
+      <div class="top-actions">
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+        <button id="langToggle" class="lang-toggle" type="button" aria-label="Choose language">Pidgin</button>
+        <div class="credit-pill" title="Daily free credits">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v10M9 9.5c0-1 1.3-1.5 3-1.5s3 .6 3 1.7c0 2.6-6 1.4-6 4 0 1.1 1.3 1.8 3 1.8s3-.6 3-1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span id="creditCount">20</span>
+        </div>
+      </div>
+    </header>
 
+    <section class="chat-panel" aria-label="Chat">
+      <div id="emptyState" class="empty-state">
+        <h1 id="introTitle">Wetin you need today?</h1>
+        <p id="introText">Free help for the tasks wey matter: CV, application letter, exam topics, research with sources. E dey work for cheap phone, even when network no good. No sign up, nothing dey leave your phone for this demo.</p>
+        <div class="starter-grid"><button class="starter-card" type="button" data-service="cv"><span class="starter-agent"><span class="agent-mark agent-mark-sm" aria-hidden="true">CV</span><span data-i18n="cvAgentName">CV Agent</span></span><strong data-i18n="cvName">CV Builder</strong><span data-i18n="cvDesc">Answer small questions, collect clean CV</span><span class="service-cost">5 credits</span></button><button class="starter-card" type="button" data-service="letter"><span class="starter-agent"><span class="agent-mark agent-mark-sm" aria-hidden="true">L</span><span data-i18n="letterAgentName">Letter Agent</span></span><strong data-i18n="letterName">Application Letter</strong><span data-i18n="letterDesc">Formal letter wey ready to submit</span><span class="service-cost">3 credits</span></button><button class="starter-card" type="button" data-service="exam"><span class="starter-agent"><span class="agent-mark agent-mark-sm" aria-hidden="true">E</span><span data-i18n="examAgentName">Exam Agent</span></span><strong data-i18n="examName">Exam Explainer</strong><span data-i18n="examDesc">WAEC and JAMB topics, simple breakdown</span><span class="service-cost">1 credit</span></button><button class="starter-card" type="button" data-service="research"><span class="starter-agent"><span class="agent-mark agent-mark-sm" aria-hidden="true">Q</span><span data-i18n="researchAgentName">Research Agent</span></span><strong data-i18n="researchName">Ask and Research</strong><span data-i18n="researchDesc">Ask anything, get answer with sources</span><span class="service-cost">4 credits</span></button></div>
+      </div>
+      <div id="chatLog" class="chat-log" aria-live="polite"></div>
+      <div id="quickReplies" class="quick-replies"></div>
+      <div class="composer">
+        <div class="agent-chips" aria-label="Agents"><button type="button" class="agent-chip" data-agent="router"><span class="agent-mark agent-mark-sm" aria-hidden="true">R</span><span data-i18n="routerName">Router Agent</span><span class="status-dot status-live" aria-hidden="true"></span></button><button type="button" class="agent-chip" data-agent="cv"><span class="agent-mark agent-mark-sm" aria-hidden="true">CV</span><span data-i18n="cvAgentName">CV Agent</span><span class="status-dot status-device" aria-hidden="true"></span></button><button type="button" class="agent-chip" data-agent="letter"><span class="agent-mark agent-mark-sm" aria-hidden="true">L</span><span data-i18n="letterAgentName">Letter Agent</span><span class="status-dot status-device" aria-hidden="true"></span></button><button type="button" class="agent-chip" data-agent="exam"><span class="agent-mark agent-mark-sm" aria-hidden="true">E</span><span data-i18n="examAgentName">Exam Agent</span><span class="status-dot status-device" aria-hidden="true"></span></button><button type="button" class="agent-chip" data-agent="research"><span class="agent-mark agent-mark-sm" aria-hidden="true">Q</span><span data-i18n="researchAgentName">Research Agent</span><span class="status-dot status-live" aria-hidden="true"></span></button><button type="button" class="agent-chip" data-agent="guard"><span class="agent-mark agent-mark-sm" aria-hidden="true">G</span><span data-i18n="guardName">Guard Agent</span><span class="status-dot status-preview" aria-hidden="true"></span></button></div>
+        <form id="chatForm" class="chat-form">
+          <input id="chatInput" type="text" autocomplete="off" placeholder="Type here..." aria-label="Message">
+          <button id="sendBtn" type="submit" aria-label="Send">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-4.5 16-3.2-6.8z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12.3 13.2 20 4" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="menuSheet" class="menu-sheet" hidden role="dialog" aria-modal="true" aria-label="Roadmap and SENT credits">
+  <div class="menu-card">
+    <button id="menuClose" class="lang-close menu-close" type="button">Close</button>
   <section class="stake-panel" aria-label="Stake and burn preview">
     <div class="stake-head">
       <h2 id="stakeTitle">SENT credits, phase 2 preview</h2>
@@ -130,7 +118,6 @@
     </div>
     <p class="stake-note" id="stakeNote">Rates na example only. Real rates go follow live SENT price when phase 2 launch.</p>
   </section>
-
   <section class="roadmap-panel" aria-label="Roadmap, coming soon">
     <div class="roadmap-head">
       <h2>Roadmap, coming soon</h2>
@@ -151,11 +138,8 @@
       <li><div><strong>Builder services and earnings</strong><span>Other builders add services, staking curates quality, builders earn from usage.</span></div><span class="roadmap-phase">Phase 3</span></li>
     </ul>
   </section>
-
-  <footer class="foot">
-    <p id="footText">Open source demo. Your answers stay for your phone. Receipts prove every completed task.</p>
-  </footer>
-</main>
+  </div>
+</div>
 
 <div id="langPicker" class="lang-picker" hidden role="dialog" aria-modal="true" aria-labelledby="langPickerTitle">
   <div class="lang-card">

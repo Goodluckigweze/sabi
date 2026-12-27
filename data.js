@@ -348,3 +348,199 @@ STRINGS.id = {
   welcome: "Selamat datang di Sentient Front Door. Saya bisa membuat CV, menulis surat lamaran, atau menjelaskan topik WAEC atau JAMB. Ketuk layanan di atas. Catatan: pertanyaan panduan lengkap dalam Pidgin dan Inggris dalam demo ini.",
   receiptTitle: "Kuitansi tugas", copy: "Salin hasil", download: "Unduh .txt", copied: "Tersalin", showAnswer: "Lihat jawaban"
 };
+
+/* Agent layer strings for every launch language. The roster, command
+   strip and live trace are main screens, so they translate with the
+   rest of the dashboard. Guided questions stay Pidgin and English. */
+Object.assign(STRINGS.en, {
+  agentsTitle: "Your agents", agentsSub: "Six agents run this front door. Tap one to put it to work, and watch every step in the live trace.",
+  agentsOnline: "5 agents online, 1 in preview", creditsWord: "credits", languageWord: "Language", themeWord: "Theme",
+  lightWord: "Light", darkWord: "Dark",
+  statusLive: "Live", statusOnDevice: "On-device", statusPreview: "Preview", statusWorking: "Working",
+  routerName: "Router Agent", routerRole: "Reads every request and routes it to the right specialist",
+  cvAgentName: "CV Agent", cvAgentRole: "Builds a clean CV from guided answers",
+  letterAgentName: "Letter Agent", letterAgentRole: "Writes a formal application letter ready to submit",
+  examAgentName: "Exam Agent", examAgentRole: "Explains WAEC and JAMB topics with practice questions",
+  researchAgentName: "Research Agent", researchAgentRole: "Live model answers, split into sub-questions first",
+  guardName: "Guard Agent", guardRole: "Checks every money action before it can move",
+  freeWord: "Free", traceTitle: "Live agent trace",
+  traceIdle: "No task running yet. Tap an agent or ask a question and every step will show here as it happens."
+});
+Object.assign(STRINGS.pcm, {
+  agentsTitle: "Your agents", agentsSub: "Na six agents dey run this front door. Tap one make e work, and watch every step for the live trace.",
+  agentsOnline: "5 agents online, 1 for preview", creditsWord: "credits", languageWord: "Language", themeWord: "Theme",
+  lightWord: "Light", darkWord: "Dark",
+  statusLive: "Live", statusOnDevice: "For phone", statusPreview: "Preview", statusWorking: "Dey work",
+  routerName: "Router Agent", routerRole: "E dey read every request, send am go the right specialist",
+  cvAgentName: "CV Agent", cvAgentRole: "E dey build clean CV from your answers",
+  letterAgentName: "Letter Agent", letterAgentRole: "E dey write formal application letter wey ready to submit",
+  examAgentName: "Exam Agent", examAgentRole: "E dey explain WAEC and JAMB topics with practice questions",
+  researchAgentName: "Research Agent", researchAgentRole: "Live model answers, e dey split question first",
+  guardName: "Guard Agent", guardRole: "E dey check every money action before e fit move",
+  freeWord: "Free", traceTitle: "Live agent trace",
+  traceIdle: "No task dey run yet. Tap one agent or ask question, every step go show here as e dey happen."
+});
+Object.assign(STRINGS.zh, {
+  researchName: "提问与研究", researchDesc: "问任何问题，获得带来源的答案",
+  agentsTitle: "你的智能体", agentsSub: "六个智能体运行这个入口。点击一个让它工作，并在实时轨迹中观看每一步。",
+  agentsOnline: "5 个智能体在线，1 个预览中", creditsWord: "积分", languageWord: "语言", themeWord: "主题",
+  lightWord: "浅色", darkWord: "深色",
+  statusLive: "实时", statusOnDevice: "本机运行", statusPreview: "预览", statusWorking: "工作中",
+  routerName: "路由智能体", routerRole: "读取每个请求并转交给合适的专家",
+  cvAgentName: "简历智能体", cvAgentRole: "根据引导回答生成一份干净的简历",
+  letterAgentName: "信件智能体", letterAgentRole: "写一封可直接提交的正式申请信",
+  examAgentName: "考试智能体", examAgentRole: "讲解 WAEC 和 JAMB 主题并附练习题",
+  researchAgentName: "研究智能体", researchAgentRole: "实时模型回答，先拆分为子问题",
+  guardName: "守护智能体", guardRole: "在任何资金操作移动之前先检查",
+  freeWord: "免费", traceTitle: "实时智能体轨迹",
+  traceIdle: "尚无任务运行。点击一个智能体或提出问题，每一步都会实时显示在这里。"
+});
+Object.assign(STRINGS.ru, {
+  researchName: "Вопросы и исследование", researchDesc: "Спросите что угодно и получите ответ с источниками",
+  agentsTitle: "Ваши агенты", agentsSub: "Шесть агентов ведут эту дверь. Нажмите одного, чтобы он начал работу, и следите за каждым шагом в живом треке.",
+  agentsOnline: "5 агентов онлайн, 1 в превью", creditsWord: "кредитов", languageWord: "Язык", themeWord: "Тема",
+  lightWord: "Светлая", darkWord: "Темная",
+  statusLive: "Вживую", statusOnDevice: "На устройстве", statusPreview: "Превью", statusWorking: "Работает",
+  routerName: "Агент-маршрутизатор", routerRole: "Читает каждый запрос и отправляет нужному специалисту",
+  cvAgentName: "Агент резюме", cvAgentRole: "Собирает чистое резюме из ваших ответов",
+  letterAgentName: "Агент писем", letterAgentRole: "Пишет официальное письмо, готовое к отправке",
+  examAgentName: "Агент экзаменов", examAgentRole: "Объясняет темы WAEC и JAMB с практическими вопросами",
+  researchAgentName: "Агент исследований", researchAgentRole: "Живые ответы модели, сначала разбивает вопрос на части",
+  guardName: "Агент-страж", guardRole: "Проверяет каждое денежное действие до его выполнения",
+  freeWord: "Бесплатно", traceTitle: "Живой трек агентов",
+  traceIdle: "Задач пока нет. Нажмите агента или задайте вопрос, и каждый шаг появится здесь по мере выполнения."
+});
+Object.assign(STRINGS.hi, {
+  researchName: "पूछें और शोध करें", researchDesc: "कुछ भी पूछें, स्रोतों के साथ उत्तर पाएं",
+  agentsTitle: "आपके एजेंट", agentsSub: "छह एजेंट यह फ्रंट डोर चलाते हैं। किसी एक को काम पर लगाने के लिए टैप करें और लाइव ट्रेस में हर कदम देखें।",
+  agentsOnline: "5 एजेंट ऑनलाइन, 1 प्रीव्यू में", creditsWord: "क्रेडिट", languageWord: "भाषा", themeWord: "थीम",
+  lightWord: "हल्की", darkWord: "गहरी",
+  statusLive: "लाइव", statusOnDevice: "डिवाइस पर", statusPreview: "प्रीव्यू", statusWorking: "काम कर रहा है",
+  routerName: "राउटर एजेंट", routerRole: "हर अनुरोध पढ़ता है और सही विशेषज्ञ को भेजता है",
+  cvAgentName: "CV एजेंट", cvAgentRole: "आपके जवाबों से साफ CV बनाता है",
+  letterAgentName: "पत्र एजेंट", letterAgentRole: "भेजने के लिए तैयार औपचारिक आवेदन पत्र लिखता है",
+  examAgentName: "परीक्षा एजेंट", examAgentRole: "अभ्यास प्रश्नों के साथ WAEC और JAMB विषय समझाता है",
+  researchAgentName: "शोध एजेंट", researchAgentRole: "लाइव मॉडल उत्तर, पहले सवाल को छोटे हिस्सों में बांटता है",
+  guardName: "गार्ड एजेंट", guardRole: "हर पैसे के काम को हिलने से पहले जांचता है",
+  freeWord: "मुफ्त", traceTitle: "लाइव एजेंट ट्रेस",
+  traceIdle: "अभी कोई काम नहीं चल रहा। किसी एजेंट को टैप करें या सवाल पूछें, हर कदम यहां दिखेगा।"
+});
+Object.assign(STRINGS.tr, {
+  researchName: "Sor ve Arastir", researchDesc: "Her seyi sor, kaynakli cevap al",
+  agentsTitle: "Ajanlarin", agentsSub: "Bu kapiyi alti ajan calistirir. Birine dokun, calissin ve her adimi canli izde gor.",
+  agentsOnline: "5 ajan cevrimici, 1 onizlemede", creditsWord: "kredi", languageWord: "Dil", themeWord: "Tema",
+  lightWord: "Acik", darkWord: "Koyu",
+  statusLive: "Canli", statusOnDevice: "Cihazda", statusPreview: "Onizleme", statusWorking: "Calisiyor",
+  routerName: "Yonlendirici Ajan", routerRole: "Her istegi okur ve dogru uzmana gonderir",
+  cvAgentName: "CV Ajani", cvAgentRole: "Cevaplarindan temiz bir CV hazirlar",
+  letterAgentName: "Mektup Ajani", letterAgentRole: "Gondermeye hazir resmi basvuru mektubu yazar",
+  examAgentName: "Sinav Ajani", examAgentRole: "WAEC ve JAMB konularini pratik sorularla anlatir",
+  researchAgentName: "Arastirma Ajani", researchAgentRole: "Canli model cevaplari, once soruyu parcalara boler",
+  guardName: "Koruma Ajani", guardRole: "Her para islemini hareket etmeden once kontrol eder",
+  freeWord: "Ucretsiz", traceTitle: "Canli ajan izi",
+  traceIdle: "Henuz calisan gorev yok. Bir ajana dokun veya soru sor, her adim burada gorunur."
+});
+Object.assign(STRINGS.vi, {
+  researchName: "Hoi va Nghien cuu", researchDesc: "Hoi bat cu dieu gi, nhan cau tra loi kem nguon",
+  agentsTitle: "Cac tac nhan cua ban", agentsSub: "Sau tac nhan van hanh cua nay. Cham mot tac nhan de no lam viec va xem tung buoc trong dau vet truc tiep.",
+  agentsOnline: "5 tac nhan truc tuyen, 1 dang xem truoc", creditsWord: "tin dung", languageWord: "Ngon ngu", themeWord: "Giao dien",
+  lightWord: "Sang", darkWord: "Toi",
+  statusLive: "Truc tiep", statusOnDevice: "Tren may", statusPreview: "Xem truoc", statusWorking: "Dang lam",
+  routerName: "Tac nhan dieu huong", routerRole: "Doc moi yeu cau va chuyen den dung chuyen gia",
+  cvAgentName: "Tac nhan CV", cvAgentRole: "Tao CV sach tu cac cau tra loi cua ban",
+  letterAgentName: "Tac nhan thu", letterAgentRole: "Viet thu xin viec trang trong san sang gui",
+  examAgentName: "Tac nhan thi", examAgentRole: "Giai thich chu de WAEC va JAMB kem cau hoi luyen tap",
+  researchAgentName: "Tac nhan nghien cuu", researchAgentRole: "Cau tra loi model truc tiep, chia nho cau hoi truoc",
+  guardName: "Tac nhan bao ve", guardRole: "Kiem tra moi hanh dong tien truoc khi no di chuyen",
+  freeWord: "Mien phi", traceTitle: "Dau vet tac nhan truc tiep",
+  traceIdle: "Chua co nhiem vu nao. Cham mot tac nhan hoac dat cau hoi, tung buoc se hien o day."
+});
+Object.assign(STRINGS.id, {
+  researchName: "Tanya dan Riset", researchDesc: "Tanya apa saja, dapat jawaban dengan sumber",
+  agentsTitle: "Agen kamu", agentsSub: "Enam agen menjalankan pintu ini. Ketuk satu untuk bekerja dan lihat setiap langkah di jejak langsung.",
+  agentsOnline: "5 agen online, 1 pratinjau", creditsWord: "kredit", languageWord: "Bahasa", themeWord: "Tema",
+  lightWord: "Terang", darkWord: "Gelap",
+  statusLive: "Langsung", statusOnDevice: "Di perangkat", statusPreview: "Pratinjau", statusWorking: "Bekerja",
+  routerName: "Agen Router", routerRole: "Membaca setiap permintaan dan mengirim ke spesialis yang tepat",
+  cvAgentName: "Agen CV", cvAgentRole: "Membuat CV rapi dari jawabanmu",
+  letterAgentName: "Agen Surat", letterAgentRole: "Menulis surat lamaran resmi siap kirim",
+  examAgentName: "Agen Ujian", examAgentRole: "Menjelaskan topik WAEC dan JAMB dengan soal latihan",
+  researchAgentName: "Agen Riset", researchAgentRole: "Jawaban model langsung, membagi pertanyaan dulu",
+  guardName: "Agen Penjaga", guardRole: "Memeriksa setiap aksi uang sebelum bergerak",
+  freeWord: "Gratis", traceTitle: "Jejak agen langsung",
+  traceIdle: "Belum ada tugas berjalan. Ketuk agen atau ajukan pertanyaan, setiap langkah muncul di sini."
+});
+Object.assign(STRINGS.ar, {
+  researchName: "اسأل وابحث", researchDesc: "اسأل أي شيء واحصل على إجابة مع المصادر",
+  agentsTitle: "وكلاؤك", agentsSub: "ستة وكلاء يديرون هذا الباب. اضغط واحدا ليعمل وشاهد كل خطوة في التتبع المباشر.",
+  agentsOnline: "5 وكلاء متصلون، 1 في المعاينة", creditsWord: "رصيد", languageWord: "اللغة", themeWord: "المظهر",
+  lightWord: "فاتح", darkWord: "داكن",
+  statusLive: "مباشر", statusOnDevice: "على الجهاز", statusPreview: "معاينة", statusWorking: "يعمل",
+  routerName: "وكيل التوجيه", routerRole: "يقرأ كل طلب ويرسله إلى المختص الصحيح",
+  cvAgentName: "وكيل السيرة الذاتية", cvAgentRole: "يبني سيرة نظيفة من إجاباتك",
+  letterAgentName: "وكيل الخطابات", letterAgentRole: "يكتب خطاب تقديم رسمي جاهز للإرسال",
+  examAgentName: "وكيل الامتحان", examAgentRole: "يشرح مواضيع WAEC و JAMB مع أسئلة تدريبية",
+  researchAgentName: "وكيل البحث", researchAgentRole: "إجابات نموذج مباشرة، يقسم السؤال أولا",
+  guardName: "وكيل الحماية", guardRole: "يفحص كل إجراء مالي قبل أن يتحرك",
+  freeWord: "مجاني", traceTitle: "تتبع الوكلاء المباشر",
+  traceIdle: "لا مهمة تعمل بعد. اضغط وكيلا أو اطرح سؤالا وستظهر كل خطوة هنا."
+});
+Object.assign(STRINGS.fr, {
+  researchName: "Questions et recherche", researchDesc: "Posez toute question, reponse avec sources",
+  agentsTitle: "Vos agents", agentsSub: "Six agents font tourner cette porte. Touchez-en un pour le mettre au travail et suivez chaque etape dans la trace en direct.",
+  agentsOnline: "5 agents en ligne, 1 en apercu", creditsWord: "credits", languageWord: "Langue", themeWord: "Theme",
+  lightWord: "Clair", darkWord: "Sombre",
+  statusLive: "En direct", statusOnDevice: "Sur l'appareil", statusPreview: "Apercu", statusWorking: "Au travail",
+  routerName: "Agent routeur", routerRole: "Lit chaque demande et l'envoie au bon specialiste",
+  cvAgentName: "Agent CV", cvAgentRole: "Construit un CV propre a partir de vos reponses",
+  letterAgentName: "Agent lettres", letterAgentRole: "Ecrit une lettre de candidature formelle prete a envoyer",
+  examAgentName: "Agent examen", examAgentRole: "Explique les sujets WAEC et JAMB avec des exercices",
+  researchAgentName: "Agent recherche", researchAgentRole: "Reponses du modele en direct, question divisee d'abord",
+  guardName: "Agent garde", guardRole: "Verifie chaque action d'argent avant qu'elle bouge",
+  freeWord: "Gratuit", traceTitle: "Trace des agents en direct",
+  traceIdle: "Aucune tache en cours. Touchez un agent ou posez une question, chaque etape apparaitra ici."
+});
+Object.assign(STRINGS.es, {
+  researchName: "Pregunta e investiga", researchDesc: "Pregunta lo que sea, respuesta con fuentes",
+  agentsTitle: "Tus agentes", agentsSub: "Seis agentes mueven esta puerta. Toca uno para que trabaje y mira cada paso en el rastro en vivo.",
+  agentsOnline: "5 agentes en linea, 1 en vista previa", creditsWord: "creditos", languageWord: "Idioma", themeWord: "Tema",
+  lightWord: "Claro", darkWord: "Oscuro",
+  statusLive: "En vivo", statusOnDevice: "En el dispositivo", statusPreview: "Vista previa", statusWorking: "Trabajando",
+  routerName: "Agente enrutador", routerRole: "Lee cada solicitud y la envia al especialista correcto",
+  cvAgentName: "Agente de CV", cvAgentRole: "Crea un CV limpio desde tus respuestas",
+  letterAgentName: "Agente de cartas", letterAgentRole: "Escribe una carta de solicitud formal lista para enviar",
+  examAgentName: "Agente de examen", examAgentRole: "Explica temas WAEC y JAMB con preguntas de practica",
+  researchAgentName: "Agente de investigacion", researchAgentRole: "Respuestas del modelo en vivo, divide la pregunta primero",
+  guardName: "Agente guardia", guardRole: "Revisa cada accion de dinero antes de que se mueva",
+  freeWord: "Gratis", traceTitle: "Rastro de agentes en vivo",
+  traceIdle: "Aun no hay tarea en marcha. Toca un agente o haz una pregunta y cada paso aparecera aqui."
+});
+Object.assign(STRINGS.pt, {
+  researchName: "Pergunte e pesquise", researchDesc: "Pergunte qualquer coisa, resposta com fontes",
+  agentsTitle: "Os seus agentes", agentsSub: "Seis agentes movem esta porta. Toque num para trabalhar e veja cada passo no rasto ao vivo.",
+  agentsOnline: "5 agentes online, 1 em previa", creditsWord: "creditos", languageWord: "Idioma", themeWord: "Tema",
+  lightWord: "Claro", darkWord: "Escuro",
+  statusLive: "Ao vivo", statusOnDevice: "No aparelho", statusPreview: "Previa", statusWorking: "A trabalhar",
+  routerName: "Agente roteador", routerRole: "Le cada pedido e envia ao especialista certo",
+  cvAgentName: "Agente de CV", cvAgentRole: "Cria um CV limpo a partir das suas respostas",
+  letterAgentName: "Agente de cartas", letterAgentRole: "Escreve uma carta de candidatura formal pronta a enviar",
+  examAgentName: "Agente de exame", examAgentRole: "Explica temas WAEC e JAMB com perguntas de pratica",
+  researchAgentName: "Agente de pesquisa", researchAgentRole: "Respostas do modelo ao vivo, divide a pergunta primeiro",
+  guardName: "Agente guarda", guardRole: "Verifica cada acao de dinheiro antes de se mover",
+  freeWord: "Gratis", traceTitle: "Rasto de agentes ao vivo",
+  traceIdle: "Ainda sem tarefa em curso. Toque num agente ou faca uma pergunta e cada passo aparece aqui."
+});
+
+/* Chat history and menu strings, every launch language. */
+Object.assign(STRINGS.en, { newChat: "New chat", historyTitle: "Chats", roadmapBtn: "Roadmap and SENT credits", deleteChat: "Delete chat" });
+Object.assign(STRINGS.pcm, { newChat: "New chat", historyTitle: "Chats", roadmapBtn: "Roadmap and SENT credits", deleteChat: "Delete chat" });
+Object.assign(STRINGS.zh, { newChat: "新对话", historyTitle: "对话", roadmapBtn: "路线图与 SENT 积分", deleteChat: "删除对话" });
+Object.assign(STRINGS.ru, { newChat: "Новый чат", historyTitle: "Чаты", roadmapBtn: "Дорожная карта и кредиты SENT", deleteChat: "Удалить чат" });
+Object.assign(STRINGS.hi, { newChat: "नई चैट", historyTitle: "चैट", roadmapBtn: "रोडमैप और SENT क्रेडिट", deleteChat: "चैट हटाएं" });
+Object.assign(STRINGS.tr, { newChat: "Yeni sohbet", historyTitle: "Sohbetler", roadmapBtn: "Yol haritasi ve SENT kredileri", deleteChat: "Sohbeti sil" });
+Object.assign(STRINGS.vi, { newChat: "Cuoc tro chuyen moi", historyTitle: "Tro chuyen", roadmapBtn: "Lo trinh va tin dung SENT", deleteChat: "Xoa tro chuyen" });
+Object.assign(STRINGS.id, { newChat: "Chat baru", historyTitle: "Chat", roadmapBtn: "Peta jalan dan kredit SENT", deleteChat: "Hapus chat" });
+Object.assign(STRINGS.ar, { newChat: "محادثة جديدة", historyTitle: "المحادثات", roadmapBtn: "خارطة الطريق ورصيد SENT", deleteChat: "حذف المحادثة" });
+Object.assign(STRINGS.fr, { newChat: "Nouvelle discussion", historyTitle: "Discussions", roadmapBtn: "Feuille de route et credits SENT", deleteChat: "Supprimer" });
+Object.assign(STRINGS.es, { newChat: "Nuevo chat", historyTitle: "Chats", roadmapBtn: "Hoja de ruta y creditos SENT", deleteChat: "Eliminar chat" });
+Object.assign(STRINGS.pt, { newChat: "Nova conversa", historyTitle: "Conversas", roadmapBtn: "Roteiro e creditos SENT", deleteChat: "Apagar conversa" });

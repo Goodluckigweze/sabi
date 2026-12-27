@@ -19,6 +19,73 @@
   var quickReplies = document.getElementById("quickReplies");
   var chatForm = document.getElementById("chatForm");
   var chatInput = document.getElementById("chatInput");
+  var traceFeed = null;
+  var traceBlock = null;
+
+  /* Visible agent registry. Marks are plain letters, status is honest:
+     router and research are live, specialists run on-device, guard is
+     preview until money actions launch. */
+  var AGENTS = {
+    router: { nameKey: "routerName", mark: "R" },
+    cv: { nameKey: "cvAgentName", mark: "CV" },
+    letter: { nameKey: "letterAgentName", mark: "L" },
+    exam: { nameKey: "examAgentName", mark: "E" },
+    research: { nameKey: "researchAgentName", mark: "Q" },
+    guard: { nameKey: "guardName", mark: "G" }
+  };
+  var activeAgent = null;
+  function agentName(id) { return AGENTS[id] ? t(AGENTS[id].nameKey) : t("routerName"); }
+  function setActiveAgent(id) {
+    activeAgent = id;
+    document.querySelectorAll(".agent-chip").forEach(function (card) {
+      var on = card.getAttribute("data-agent") === id;
+      card.classList.toggle("active", on);
+      if (on) card.setAttribute("aria-current", "true"); else card.removeAttribute("aria-current");
+    });
+    var sub = document.getElementById("chatSubtitle");
+    if (sub) sub.textContent = id ? agentName(id) + " · " + t("statusWorking") : t("agentsOnline");
+  }
+  function startTrace(agentId) {
+    setActiveAgent(agentId);
+    traceBlock = document.createElement("details");
+    traceBlock.className = "trace-block";
+    traceBlock.open = true;
+    var summary = document.createElement("summary");
+    summary.textContent = t("traceTitle") + " · " + agentName(agentId);
+    traceFeed = document.createElement("ol");
+    traceFeed.className = "trace-feed";
+    traceBlock.appendChild(summary);
+    traceBlock.appendChild(traceFeed);
+    chatLog.appendChild(traceBlock);
+    updateEmptyState();
+    scrollChat();
+  }
+  function trace(text, state) {
+    if (!traceFeed) startTrace(activeAgent || "router");
+    var li = document.createElement("li");
+    li.className = "trace-step" + (state ? " trace-" + state : "");
+    var dot = document.createElement("span");
+    dot.className = "trace-dot";
+    dot.setAttribute("aria-hidden", "true");
+    var body = document.createElement("span");
+    body.textContent = text;
+    li.appendChild(dot);
+    li.appendChild(body);
+    traceFeed.appendChild(li);
+    while (traceFeed.children.length > 14) traceFeed.removeChild(traceFeed.firstChild);
+    scrollChat();
+    return li;
+  }
+  function traceDone(li, text) {
+    if (!li) return;
+    li.className = "trace-step trace-done";
+    li.lastChild.textContent = text;
+  }
+  function skillTrace(service) {
+    var skill = window.SFD_AGENTS.SKILLS[service];
+    trace(agentName(service) + ": skill loaded, " + skill.name + " (" + skill.card + ").");
+    trace("Cost governor: " + COSTS[service] + " credits, cap set before work starts.");
+  }
 
   function t(key) { return (STRINGS[lang] && STRINGS[lang][key]) || STRINGS.en[key] || key; }
   function esc(s) {
@@ -58,6 +125,8 @@
     document.getElementById("creditCount").textContent = creditsLeft;
     document.getElementById("creditText").textContent = creditsLeft + " " + t("creditLeft");
     document.getElementById("creditFill").style.width = Math.max(0, (creditsLeft / DAILY_CREDITS) * 100) + "%";
+    var cmd = document.getElementById("cmdCredits");
+    if (cmd) cmd.textContent = creditsLeft + " / " + DAILY_CREDITS;
   }
   function spendCredits(amount) {
     if (creditsLeft < amount) return false;
@@ -69,11 +138,35 @@
 
   /* ---------- chat rendering ---------- */
   function scrollChat() { chatLog.scrollTop = chatLog.scrollHeight; }
-  function addMsg(text, who) {
+  function agentHead(agentId) {
+    var head = document.createElement("div");
+    head.className = "agent-head";
+    var mark = document.createElement("span");
+    mark.className = "agent-mark agent-mark-sm";
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = AGENTS[agentId] ? AGENTS[agentId].mark : "R";
+    var name = document.createElement("span");
+    name.className = "agent-head-name";
+    name.textContent = agentName(agentId);
+    head.appendChild(mark);
+    head.appendChild(name);
+    return head;
+  }
+  function addMsg(text, who, agentId) {
     var div = document.createElement("div");
     div.className = "msg " + who;
-    div.textContent = text;
+    if (who === "bot") {
+      div.appendChild(agentHead(agentId || activeAgent || "router"));
+      var body = document.createElement("div");
+      body.textContent = text;
+      div.appendChild(body);
+    } else {
+      div.textContent = text;
+    }
     chatLog.appendChild(div);
+    if (who === "user") setChatTitle(text);
+    updateEmptyState();
+    queueSave();
     scrollChat();
     return div;
   }
@@ -90,6 +183,119 @@
       });
       quickReplies.appendChild(b);
     });
+  }
+
+  /* ---------- chat history, saved on this phone ---------- */
+  var chats = [];
+  var currentChatId = null;
+  try {
+    var savedChats = JSON.parse(localStorage.getItem("sfd-chats") || "[]");
+    if (Array.isArray(savedChats)) chats = savedChats.filter(function (c) { return c && c.id && typeof c.html === "string"; }).slice(0, 40);
+  } catch (e) { chats = []; }
+  function persistChats() {
+    try { localStorage.setItem("sfd-chats", JSON.stringify(chats.slice(0, 40))); } catch (e) { /* private mode */ }
+  }
+  function currentChat() {
+    return chats.filter(function (c) { return c.id === currentChatId; })[0] || null;
+  }
+  function updateEmptyState() {
+    var empty = document.getElementById("emptyState");
+    if (empty) empty.hidden = chatLog.children.length > 0;
+  }
+  function saveCurrentChat() {
+    var chat = currentChat();
+    if (!chat) return;
+    chat.html = chatLog.innerHTML;
+    chat.ts = Date.now();
+    persistChats();
+    renderHistory();
+  }
+  var saveTimer = null;
+  function queueSave() {
+    updateEmptyState();
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveCurrentChat, 250);
+  }
+  function setChatTitle(title) {
+    var chat = currentChat();
+    if (chat && (!chat.title || chat.title === "New chat")) {
+      chat.title = String(title).slice(0, 48);
+      persistChats();
+      renderHistory();
+    }
+    var head = document.getElementById("chatTitle");
+    if (head) head.textContent = chat && chat.title ? chat.title : "Sentient Front Door";
+  }
+  function renderHistory() {
+    var list = document.getElementById("historyList");
+    if (!list) return;
+    list.innerHTML = "";
+    chats.slice().sort(function (a, b) { return b.ts - a.ts; }).forEach(function (chat) {
+      var row = document.createElement("div");
+      row.className = "history-row" + (chat.id === currentChatId ? " active" : "");
+      var open = document.createElement("button");
+      open.type = "button";
+      open.className = "history-open";
+      open.textContent = chat.title || "New chat";
+      open.addEventListener("click", function () { openChat(chat.id); });
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "history-delete";
+      del.setAttribute("aria-label", t("deleteChat"));
+      del.innerHTML = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m6 6 12 12M18 6 6 18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>";
+      del.addEventListener("click", function () { deleteChat(chat.id); });
+      row.appendChild(open);
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+  function resetConversationState() {
+    flow = null;
+    quickReplies.innerHTML = "";
+    traceFeed = null;
+    traceBlock = null;
+    setActiveAgent(null);
+  }
+  function openChat(id) {
+    saveCurrentChat();
+    var chat = chats.filter(function (c) { return c.id === id; })[0];
+    if (!chat) return;
+    currentChatId = id;
+    resetConversationState();
+    chatLog.innerHTML = chat.html || "";
+    updateEmptyState();
+    renderHistory();
+    setChatTitle(chat.title || "Sentient Front Door");
+    closeDrawer();
+    scrollChat();
+  }
+  function newChat() {
+    saveCurrentChat();
+    var chat = { id: "c" + Date.now().toString(36), title: "New chat", ts: Date.now(), html: "" };
+    chats.unshift(chat);
+    currentChatId = chat.id;
+    resetConversationState();
+    chatLog.innerHTML = "";
+    updateEmptyState();
+    persistChats();
+    renderHistory();
+    setChatTitle("Sentient Front Door");
+    closeDrawer();
+    chatInput.focus();
+  }
+  function deleteChat(id) {
+    chats = chats.filter(function (c) { return c.id !== id; });
+    persistChats();
+    if (id === currentChatId) {
+      currentChatId = null;
+      if (chats.length) { openChat(chats[0].id); return; }
+      newChat();
+      return;
+    }
+    renderHistory();
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(queueSave).observe(chatLog, { childList: true, subtree: true, characterData: true });
   }
 
   /* ---------- receipts ---------- */
@@ -114,7 +320,7 @@
     }
     return Promise.resolve(fallbackHash(str));
   }
-  function showReceipt(serviceLabel, creditsSpent, resultText) {
+  function showReceipt(serviceLabel, creditsSpent, resultText, agentId) {
     var taskId = "SFD-" + Date.now().toString(36).toUpperCase();
     var stamp = new Date().toLocaleString();
     return hashText(taskId + "|" + serviceLabel + "|" + resultText).then(function (hash) {
@@ -123,6 +329,7 @@
       card.innerHTML =
         "<h4>" + esc(t("receiptTitle")) + "</h4><dl>" +
         "<dt>Task</dt><dd>" + esc(serviceLabel) + "</dd>" +
+        "<dt>Agent</dt><dd>" + esc(agentName(agentId || activeAgent || "router")) + "</dd>" +
         "<dt>Task ID</dt><dd>" + esc(taskId) + "</dd>" +
         "<dt>Time</dt><dd>" + esc(stamp) + "</dd>" +
         "<dt>Credits</dt><dd>" + creditsSpent + " spent, " + creditsLeft + " left today</dd>" +
@@ -130,16 +337,23 @@
         "</dl>";
       chatLog.appendChild(card);
       scrollChat();
+      trace(agentName(agentId || activeAgent || "router") + ": receipt issued, proof hash " + hash.slice(0, 12) + ".", "done");
+      if (traceBlock) traceBlock.open = false;
+      setActiveAgent(null);
     });
   }
-  function showResult(title, bodyText, serviceLabel, creditsSpent) {
+  function showResult(title, bodyText, serviceLabel, creditsSpent, agentId) {
     var div = document.createElement("div");
     div.className = "msg result";
-    div.innerHTML = "<h3>" + esc(title) + "</h3><div>" + esc(bodyText).replace(/\n/g, "<br>") + "</div>";
+    div.appendChild(agentHead(agentId || activeAgent || "router"));
+    var resultBody = document.createElement("div");
+    resultBody.innerHTML = "<h3>" + esc(title) + "</h3><div>" + esc(bodyText).replace(/\n/g, "<br>") + "</div>";
+    div.appendChild(resultBody);
     var actions = document.createElement("div");
     actions.className = "result-actions";
     var copyBtn = document.createElement("button");
     copyBtn.type = "button";
+    copyBtn.setAttribute("data-action", "copy");
     copyBtn.textContent = t("copy");
     copyBtn.addEventListener("click", function () {
       function done() { copyBtn.textContent = t("copied"); setTimeout(function () { copyBtn.textContent = t("copy"); }, 1600); }
@@ -149,6 +363,7 @@
     });
     var dlBtn = document.createElement("button");
     dlBtn.type = "button";
+    dlBtn.setAttribute("data-action", "download");
     dlBtn.textContent = t("download");
     dlBtn.addEventListener("click", function () {
       var blob = new Blob([bodyText], { type: "text/plain" });
@@ -165,7 +380,7 @@
     div.appendChild(actions);
     chatLog.appendChild(div);
     scrollChat();
-    return showReceipt(serviceLabel, creditsSpent, bodyText);
+    return showReceipt(serviceLabel, creditsSpent, bodyText, agentId);
   }
   function fallbackCopy(text) {
     var ta = document.createElement("textarea");
@@ -267,15 +482,39 @@
   };
 
   function startService(service) {
+    if (creditsLeft < COSTS[service]) { addMsg(t("notEnough"), "bot", "router"); return; }
+    startTrace(service);
+    trace(t("routerName") + ": routed to " + agentName(service) + ", language " + lang + ".");
+    skillTrace(service);
+    trace(agentName(service) + ": on-device run started, no model spend.");
+    setChatTitle(agentName(service));
     if (service === "exam") { startExam(); return; }
     if (service === "research") { startResearch(); return; }
     var def = FLOWS[service];
     if (!def) return;
-    if (creditsLeft < COSTS[service]) { addMsg(t("notEnough"), "bot"); return; }
     flow = { service: service, step: 0, answers: {} };
     quickReplies.innerHTML = "";
-    addMsg(def.intro[lang] || def.intro.en, "bot");
+    addMsg(def.intro[lang] || def.intro.en, "bot", service);
     chatInput.focus();
+  }
+  function startRouter() {
+    startTrace("router");
+    trace(t("routerName") + ": listening. Tell me the task and I will route it to the right specialist.");
+    addMsg(lang === "pcm"
+      ? "Na Router Agent be this. Tell me wetin you need, CV, letter, exam topic or research, I go send am go the right agent."
+      : "Router Agent here. Tell me what you need, CV, letter, exam topic or research, and I will route it to the right agent.", "bot", "router");
+    setActiveAgent(null);
+    if (traceBlock) traceBlock.open = false;
+    chatInput.focus();
+  }
+  function startGuard() {
+    startTrace("guard");
+    var guard = window.SFD_AGENTS.guardCheck({ type: "stake", phase: "preview", amount: 0 });
+    trace(t("guardName") + ": " + guard.reason, "blocked");
+    addMsg(lang === "pcm"
+      ? "Na Guard Agent be this. I dey check every money action before e fit move. Stake and burn still dey phase 2 preview, so I don block dem plainly. No wallet connected, nothing move."
+      : "Guard Agent here. I check every money action before it can move. Stake and burn are still phase 2 preview, so I blocked them plainly. No wallet connected, nothing moved.", "bot", "guard");
+    setActiveAgent(null);
   }
 
   function handleFlowAnswer(text) {
@@ -283,40 +522,42 @@
     var step = def.steps[flow.step];
     flow.answers[step.key] = text;
     flow.step += 1;
+    trace(agentName(flow.service) + ": answer " + flow.step + " of " + def.steps.length + " collected on-device.");
     if (flow.step < def.steps.length) {
       var next = def.steps[flow.step];
-      addMsg(next.q[lang] || next.q.en, "bot");
+      addMsg(next.q[lang] || next.q.en, "bot", flow.service);
       return;
     }
     var service = flow.service;
     var answers = flow.answers;
     flow = null;
-    if (!spendCredits(COSTS[service])) { addMsg(t("notEnough"), "bot"); return; }
+    if (!spendCredits(COSTS[service])) { addMsg(t("notEnough"), "bot", "router"); return; }
+    trace(agentName(service) + ": building result on-device, " + COSTS[service] + " credits spent, " + creditsLeft + " left.");
     var out = def.build(answers);
-    addMsg(lang === "pcm" ? "Done. Na your result be this." : "Done. Here is your result.", "bot");
-    showResult(out.title, out.body, def.label, COSTS[service]);
+    addMsg(lang === "pcm" ? "Done. Na your result be this." : "Done. Here is your result.", "bot", service);
+    showResult(out.title, out.body, def.label, COSTS[service], service);
   }
 
   /* ---------- exam explainer ---------- */
   function startExam() {
-    if (creditsLeft < COSTS.exam) { addMsg(t("notEnough"), "bot"); return; }
     flow = { service: "exam", step: "subject", answers: {} };
-    addMsg(lang === "pcm" ? "Which subject you wan make I explain?" : "Which subject should I explain?", "bot");
+    addMsg(lang === "pcm" ? "Which subject you wan make I explain?" : "Which subject should I explain?", "bot", "exam");
     setQuickReplies(Object.keys(EXAM_DATA), function (subject) {
       flow.answers.subject = subject;
       flow.step = "topic";
-      addMsg(lang === "pcm" ? "Good. Pick topic:" : "Good. Pick a topic:", "bot");
+      addMsg(lang === "pcm" ? "Good. Pick topic:" : "Good. Pick a topic:", "bot", "exam");
       setQuickReplies(EXAM_DATA[subject].map(function (x) { return x.topic; }), function (topicName) {
         var item = EXAM_DATA[subject].filter(function (x) { return x.topic === topicName; })[0];
         flow = null;
         if (!item) return;
-        if (!spendCredits(COSTS.exam)) { addMsg(t("notEnough"), "bot"); return; }
+        if (!spendCredits(COSTS.exam)) { addMsg(t("notEnough"), "bot", "router"); return; }
+        trace(agentName("exam") + ": topic explained on-device, 1 credit spent, " + creditsLeft + " left.");
         var body = item.explain + "\n\nKey points:\n" +
           item.points.map(function (p) { return "- " + p; }).join("\n") +
           "\n\nPractice question:\n" + item.question;
-        showResult(subject + ": " + item.topic, body, "Exam Explainer", COSTS.exam).then(function () {
+        showResult(subject + ": " + item.topic, body, "Exam Explainer", COSTS.exam, "exam").then(function () {
           setQuickReplies([t("showAnswer")], function () {
-            addMsg(item.answer, "bot");
+            addMsg(item.answer, "bot", "exam");
           });
         });
       });
@@ -324,39 +565,32 @@
   }
 
 
-  /* ---------- agent activity line ---------- */
-  function addActivity(text) {
-    var div = document.createElement("div");
-    div.className = "activity";
-    div.textContent = text;
-    chatLog.appendChild(div);
-    scrollChat();
-    return div;
-  }
-
   /* ---------- ask and research specialist ---------- */
   function startResearch(prefilled) {
-    if (creditsLeft < COSTS.research) { addMsg(t("notEnough"), "bot"); return; }
     if (prefilled) { runResearch(prefilled); return; }
     flow = { service: "research", step: "question", answers: {} };
     quickReplies.innerHTML = "";
     addMsg(lang === "pcm"
       ? "Ask me anything wey you wan research. I go break am into small questions, check sources, then answer for your language. E cost 4 credits."
-      : "Ask me anything you want researched. I will split it into smaller questions, check sources, then answer in your language. It costs 4 credits.", "bot");
+      : "Ask me anything you want researched. I will split it into smaller questions, check sources, then answer in your language. It costs 4 credits.", "bot", "research");
     chatInput.focus();
   }
 
   var researchInFlight = false;
   function runResearch(question) {
-    if (researchInFlight) { addMsg(lang === "pcm" ? "Research still dey run, wait small." : "Research is still running, please wait.", "bot"); return; }
-    if (creditsLeft < COSTS.research) { addMsg(t("notEnough"), "bot"); return; }
+    if (researchInFlight) { addMsg(lang === "pcm" ? "Research still dey run, wait small." : "Research is still running, please wait.", "bot", "research"); return; }
+    if (creditsLeft < COSTS.research) { addMsg(t("notEnough"), "bot", "router"); return; }
     researchInFlight = true;
-    var skill = window.SFD_AGENTS.SKILLS.research;
-    addActivity("Router agent: research question, language " + lang +
-      ". Specialist: " + skill.name + " (" + skill.card + ").");
+    if (!traceFeed || activeAgent !== "research") {
+      startTrace("research");
+      trace(t("routerName") + ": research question, language " + lang + ", routed to " + agentName("research") + ".");
+      skillTrace("research");
+    }
     var subs = window.SFD_AGENTS.planSubQuestions(question);
-    addActivity("Research agent plan: " + subs.join(" | "));
-    var working = addActivity(lang === "pcm" ? "Research agent dey work..." : "Research agent is working...");
+    trace(agentName("research") + " plan: " + subs.join(" | "));
+    trace("Cost governor: tier standard, output cap 600 tokens, 4 credits.");
+    var startedAt = Date.now();
+    var working = trace(agentName("research") + ": live model call started...", "active");
     var payload = { question: question, language: lang, credits: COSTS.research };
     fetch("api/research", {
       method: "POST",
@@ -370,17 +604,18 @@
       return window.SFD_AGENTS.demoResearch(question, lang);
     }).then(function (out) {
       researchInFlight = false;
-      working.remove();
-      if (!spendCredits(COSTS.research)) { addMsg(t("notEnough"), "bot"); return; }
-      addActivity(out.mode === "live"
-        ? "Research agent: live answer, tier " + (out.tier || "standard") + ", sources listed below."
-        : "Research agent: offline demo mode, labelled plainly. No key configured, no money spent.");
+      var seconds = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+      traceDone(working, out.mode === "live"
+        ? agentName("research") + ": live model answered in about " + seconds + "s, tier " + (out.tier || "standard") + "."
+        : agentName("research") + ": offline demo mode after about " + seconds + "s, labelled plainly. No key configured, no money spent.");
+      if (!spendCredits(COSTS.research)) { addMsg(t("notEnough"), "bot", "router"); return; }
+      trace(t("guardName") + ": no money action in this task, nothing to block.");
       var body = out.answer;
       if (out.keyPoints && out.keyPoints.length) {
         body += "\n\nKey points:\n" + out.keyPoints.map(function (k) { return "- " + k; }).join("\n");
       }
       if (out.note) body += "\n\n" + out.note;
-      showResult("Research: " + question.slice(0, 80), body, "Ask and Research", COSTS.research)
+      showResult("Research: " + question.slice(0, 80), body, "Ask and Research", COSTS.research, "research")
         .then(function () { showSources(out.sources || []); });
     });
   }
@@ -406,28 +641,31 @@
   function freeChat(text) {
     var s = text.toLowerCase();
     if (/hello|hi\b|hey|good (morning|afternoon|evening)|how far/.test(s) && text.length < 30) {
-      addMsg(t("welcome"), "bot");
+      startTrace("router");
+      trace(t("routerName") + ": greeting received, no specialist needed yet.");
+      addMsg(t("welcome"), "bot", "router");
+      setActiveAgent(null);
+      if (traceBlock) traceBlock.open = false;
       return;
     }
     var routed = window.SFD_AGENTS.routeIntent(text);
     if (routed.service === "cv" || routed.service === "letter" || routed.service === "exam") {
-      addActivity("Router agent: " + routed.reason + ", language " + lang +
-        ". Specialist: " + window.SFD_AGENTS.SKILLS[routed.service].name + ".");
       startService(routed.service);
+      trace(t("routerName") + " decision: " + routed.reason + ".");
       return;
     }
     if (routed.service === "research") { runResearch(text); return; }
     if (routed.service === "credits") {
-      var guard = window.SFD_AGENTS.guardCheck({ type: "stake", phase: "preview", amount: 0 });
-      addActivity("Guard agent: " + guard.reason);
-      addMsg(lang === "pcm"
-        ? "For phase 2, you go fit stake SENT collect daily credits, or burn small SENT collect extra credits sharp sharp. Check the preview panel for down. For now, daily free credits dey work."
-        : "In phase 2 you will stake SENT for daily credits, or burn a little SENT for extra credits at once. See the preview panel below. For now, daily free credits are live.", "bot");
+      startGuard();
       return;
     }
+    startTrace("router");
+    trace(t("routerName") + ": no clear intent yet, offering the specialists.");
     addMsg(lang === "pcm"
-      ? "I hear you. I fit do CV, application letter, exam topics, or research with sources. Tap one service for up, or just ask your question."
-      : "I hear you. I can do CVs, application letters, exam topics, or research with sources. Tap a service above, or just ask your question.", "bot");
+      ? "I hear you. I fit do CV, application letter, exam topics, or research with sources. Tap one agent chip for down, or just ask your question."
+      : "I hear you. I can do CVs, application letters, exam topics, or research with sources. Tap an agent chip below, or just ask your question.", "bot", "router");
+    setActiveAgent(null);
+    if (traceBlock) traceBlock.open = false;
   }
 
   chatForm.addEventListener("submit", function (e) {
@@ -445,11 +683,11 @@
       if (flow.step === "subject" && matchSubject) {
         quickReplies.innerHTML = "";
         flow = null;
-        addMsg(lang === "pcm" ? "Good. Pick topic:" : "Good. Pick a topic:", "bot");
+        addMsg(lang === "pcm" ? "Good. Pick topic:" : "Good. Pick a topic:", "bot", "exam");
         startExamWithSubject(matchSubject);
         return;
       }
-      addMsg(lang === "pcm" ? "Tap one of the options make we continue." : "Tap one of the options so we can continue.", "bot");
+      addMsg(lang === "pcm" ? "Tap one of the options make we continue." : "Tap one of the options so we can continue.", "bot", "exam");
       return;
     }
     freeChat(text);
@@ -461,22 +699,84 @@
       var item = EXAM_DATA[subject].filter(function (x) { return x.topic === topicName; })[0];
       flow = null;
       if (!item) return;
-      if (!spendCredits(COSTS.exam)) { addMsg(t("notEnough"), "bot"); return; }
+      if (!spendCredits(COSTS.exam)) { addMsg(t("notEnough"), "bot", "router"); return; }
+      trace(agentName("exam") + ": topic explained on-device, 1 credit spent, " + creditsLeft + " left.");
       var body = item.explain + "\n\nKey points:\n" +
         item.points.map(function (p) { return "- " + p; }).join("\n") +
         "\n\nPractice question:\n" + item.question;
-      showResult(subject + ": " + item.topic, body, "Exam Explainer", COSTS.exam).then(function () {
-        setQuickReplies([t("showAnswer")], function () { addMsg(item.answer, "bot"); });
+      showResult(subject + ": " + item.topic, body, "Exam Explainer", COSTS.exam, "exam").then(function () {
+        setQuickReplies([t("showAnswer")], function () { addMsg(item.answer, "bot", "exam"); });
       });
     });
   }
 
-  document.querySelectorAll(".service-card").forEach(function (card) {
+  document.querySelectorAll("[data-service]").forEach(function (card) {
     card.addEventListener("click", function () { startService(card.getAttribute("data-service")); });
   });
+  document.querySelectorAll(".agent-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      var agent = chip.getAttribute("data-agent");
+      if (agent === "router") startRouter();
+      else if (agent === "guard") startGuard();
+      else startService(agent);
+    });
+  });
+  document.getElementById("newChatBtn").addEventListener("click", newChat);
 
-  document.querySelectorAll("[data-service-chip]").forEach(function (chip) {
-    chip.addEventListener("click", function () { startService(chip.getAttribute("data-service-chip")); });
+  /* ---------- drawer and menu sheet ---------- */
+  var sidebar = document.getElementById("sidebar");
+  var scrim = document.getElementById("scrim");
+  function openDrawer() {
+    sidebar.classList.add("open");
+    scrim.hidden = false;
+    document.getElementById("drawerBtn").setAttribute("aria-expanded", "true");
+  }
+  function closeDrawer() {
+    if (!sidebar) return;
+    sidebar.classList.remove("open");
+    if (scrim) scrim.hidden = true;
+    var btn = document.getElementById("drawerBtn");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+  document.getElementById("drawerBtn").addEventListener("click", openDrawer);
+  document.getElementById("drawerClose").addEventListener("click", closeDrawer);
+  scrim.addEventListener("click", closeDrawer);
+  var menuSheet = document.getElementById("menuSheet");
+  document.getElementById("roadmapBtn").addEventListener("click", function () {
+    menuSheet.hidden = false;
+    closeDrawer();
+  });
+  document.getElementById("menuClose").addEventListener("click", function () { menuSheet.hidden = true; });
+  menuSheet.addEventListener("click", function (e) { if (e.target === menuSheet) menuSheet.hidden = true; });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeDrawer(); menuSheet.hidden = true; }
+  });
+
+  /* Result actions use delegation so restored history chats keep
+     working copy and download buttons. */
+  chatLog.addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest(".result-actions button") : null;
+    if (!btn) return;
+    var result = btn.closest(".msg.result");
+    if (!result) return;
+    var bodyEl = result.querySelector("div div") || result;
+    var bodyText = bodyEl.innerText || bodyEl.textContent;
+    if (btn.getAttribute("data-action") === "copy") {
+      function done() { btn.textContent = t("copied"); setTimeout(function () { btn.textContent = t("copy"); }, 1600); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(bodyText).then(done).catch(function () { fallbackCopy(bodyText); done(); });
+      } else { fallbackCopy(bodyText); done(); }
+    } else if (btn.getAttribute("data-action") === "download") {
+      var titleEl = result.querySelector("h3");
+      var blob = new Blob([bodyText], { type: "text/plain" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = (titleEl ? titleEl.textContent : "result").toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".txt";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    }
   });
 
   /* ---------- theme: light and dark, persisted, system aware ---------- */
@@ -550,7 +850,8 @@
         try { localStorage.setItem("sfd-lang", lang); } catch (e) { /* private mode */ }
         langPicker.hidden = true;
         applyLanguage();
-        addMsg(t("welcome"), "bot");
+        renderHistory();
+        if (chatLog.children.length) addMsg(t("welcome"), "bot", "router");
       });
       langOptions.appendChild(b);
     });
@@ -590,7 +891,19 @@
   /* ---------- boot ---------- */
   applyLanguage();
   renderStake();
-  addMsg(t("welcome"), "bot");
+  if (chats.length) {
+    var latest = chats.slice().sort(function (a, b) { return b.ts - a.ts; })[0];
+    currentChatId = latest.id;
+    chatLog.innerHTML = latest.html || "";
+    setChatTitle(latest.title || "Sentient Front Door");
+  } else {
+    var first = { id: "c" + Date.now().toString(36), title: "New chat", ts: Date.now(), html: "" };
+    chats.unshift(first);
+    currentChatId = first.id;
+    persistChats();
+  }
+  updateEmptyState();
+  renderHistory();
   var hasSavedLang = false;
   try { hasSavedLang = !!localStorage.getItem("sfd-lang"); } catch (e) { hasSavedLang = false; }
   if (!hasSavedLang) {
