@@ -116,7 +116,7 @@ function fetchWithTimeout(url, options, timeoutMs) {
 }
 
 var SEARCH_TIMEOUT_MS = 6000;
-var USER_AGENT = "SentientFrontDoor/1.0 (open source demo; research sources)";
+var USER_AGENT = "Sabi/1.0 (open source demo; research sources)";
 
 function stripTags(s) {
   return String(s || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();

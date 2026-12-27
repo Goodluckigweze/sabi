@@ -1,5 +1,8 @@
 # Sabi (Sentient Front Door)
 
+Live demo: https://asksabi.vercel.app/
+Repo: https://github.com/Goodluckigweze/sabi
+
 Free daily-need AI chat in Pidgin and world languages, built for cheap phones and bad network. Open source, lightweight, and honest about what each phase does.
 
 ## About
