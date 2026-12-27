@@ -1,8 +1,9 @@
-/* Sentient Front Door MVP.
-   Chat, four services, daily free credits, mock stake/burn panel,
-   roadmap panel, receipt cards. Research calls api/research when
-   deployed with a provider key, and falls back to labelled demo
-   mode otherwise. No wallet in this phase. */
+/* Sentient Front Door.
+   Chatbot shell with history, visible agents, four services, daily
+   free credits, voice notes, live-source research, mock stake/burn
+   panel, roadmap panel, receipt cards. Research calls api/research
+   when deployed with a provider key, and falls back to labelled
+   demo mode otherwise. No wallet in this phase. */
 (function () {
   "use strict";
 
@@ -88,6 +89,9 @@
   }
 
   function t(key) { return (STRINGS[lang] && STRINGS[lang][key]) || STRINGS.en[key] || key; }
+  function g(key) { return (GUIDED[lang] && GUIDED[lang][key]) || GUIDED.en[key] || key; }
+  var VOICE_LANGS = { pcm: "en-NG", en: "en-US", zh: "zh-CN", ru: "ru-RU", hi: "hi-IN", tr: "tr-TR", vi: "vi-VN", id: "id-ID", ar: "ar-SA", fr: "fr-FR", es: "es-ES", pt: "pt-PT", bn: "bn-BD", ur: "ur-PK", sw: "sw-KE", ja: "ja-JP", ko: "ko-KR", de: "de-DE", it: "it-IT" };
+  function voiceLang() { return VOICE_LANGS[lang] || "en-US"; }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -158,8 +162,10 @@
     if (who === "bot") {
       div.appendChild(agentHead(agentId || activeAgent || "router"));
       var body = document.createElement("div");
+      body.className = "msg-body";
       body.textContent = text;
       div.appendChild(body);
+      div.appendChild(speakRow());
     } else {
       div.textContent = text;
     }
@@ -298,6 +304,90 @@
     new MutationObserver(queueSave).observe(chatLog, { childList: true, subtree: true, characterData: true });
   }
 
+  /* ---------- voice notes: browser speech in and out ---------- */
+  var SPEAKER_SVG = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 9v6h4l5 4V5L8 9H4z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\"/><path d=\"M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\"/></svg>";
+  function speakRow() {
+    var row = document.createElement("div");
+    row.className = "msg-actions";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "speak-btn";
+    btn.setAttribute("data-action", "speak");
+    btn.innerHTML = SPEAKER_SVG + "<span>" + esc(g("speak")) + "</span>";
+    row.appendChild(btn);
+    return row;
+  }
+  var speakingBtn = null;
+  function stopSpeaking() {
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    if (speakingBtn) {
+      speakingBtn.classList.remove("speaking");
+      var label = speakingBtn.querySelector("span");
+      if (label) label.textContent = g("speak");
+      speakingBtn = null;
+    }
+  }
+  function speakText(text, btn) {
+    if (!("speechSynthesis" in window)) { addMsg(g("voiceUnsupported"), "bot", "router"); return; }
+    if (speakingBtn === btn) { stopSpeaking(); return; }
+    stopSpeaking();
+    var utter = new SpeechSynthesisUtterance(String(text || "").slice(0, 1200));
+    utter.lang = voiceLang();
+    var voices = window.speechSynthesis.getVoices() || [];
+    var match = voices.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf(voiceLang().slice(0, 2)) === 0; })[0];
+    if (match) utter.voice = match;
+    speakingBtn = btn;
+    if (btn) {
+      btn.classList.add("speaking");
+      var label = btn.querySelector("span");
+      if (label) label.textContent = g("stopSpeak");
+    }
+    utter.onend = stopSpeaking;
+    utter.onerror = stopSpeaking;
+    window.speechSynthesis.speak(utter);
+  }
+  var recognition = null;
+  var listening = false;
+  function setupVoiceInput() {
+    var micBtn = document.getElementById("micBtn");
+    if (!micBtn) return;
+    micBtn.setAttribute("aria-label", g("micLabel"));
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    micBtn.addEventListener("click", function () {
+      if (!SR) { addMsg(g("voiceUnsupported"), "bot", "router"); return; }
+      if (listening && recognition) { recognition.stop(); return; }
+      recognition = new SR();
+      recognition.lang = voiceLang();
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      var base = chatInput.value ? chatInput.value + " " : "";
+      recognition.onstart = function () {
+        listening = true;
+        micBtn.classList.add("listening");
+        micBtn.setAttribute("aria-pressed", "true");
+        chatInput.placeholder = g("voiceListening");
+      };
+      recognition.onresult = function (event) {
+        var transcript = "";
+        for (var i = 0; i < event.results.length; i++) transcript += event.results[i][0].transcript;
+        chatInput.value = base + transcript;
+      };
+      recognition.onerror = function (event) {
+        if (event.error !== "aborted") addMsg(g("voiceError"), "bot", "router");
+      };
+      recognition.onend = function () {
+        listening = false;
+        micBtn.classList.remove("listening");
+        micBtn.setAttribute("aria-pressed", "false");
+        chatInput.placeholder = t("placeholder");
+    var mic = document.getElementById("micBtn");
+    if (mic) mic.setAttribute("aria-label", g("micLabel"));
+        chatInput.focus();
+      };
+      try { recognition.start(); } catch (e) { addMsg(g("voiceError"), "bot", "router"); }
+    });
+  }
+
   /* ---------- receipts ---------- */
   function fallbackHash(str) {
     var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
@@ -375,8 +465,14 @@
       a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     });
+    var speakBtn = document.createElement("button");
+    speakBtn.type = "button";
+    speakBtn.className = "speak-btn";
+    speakBtn.setAttribute("data-action", "speak");
+    speakBtn.innerHTML = SPEAKER_SVG + "<span>" + esc(g("speak")) + "</span>";
     actions.appendChild(copyBtn);
     actions.appendChild(dlBtn);
+    actions.appendChild(speakBtn);
     div.appendChild(actions);
     chatLog.appendChild(div);
     scrollChat();
@@ -397,18 +493,15 @@
   var FLOWS = {
     cv: {
       label: "CV Builder",
-      intro: {
-        en: "Let us build your CV. I will ask a few questions, one at a time. First, what is your full name?",
-        pcm: "Make we build your CV. I go ask you small questions, one by one. First, wetin be your full name?"
-      },
+      introKey: "cvIntro",
       steps: [
         { key: "name" },
-        { key: "role", q: { en: "What job or role are you applying for?", pcm: "Which job or role you dey apply for?" } },
-        { key: "contact", q: { en: "Your phone number and email, in one line.", pcm: "Your phone number and email, for one line." } },
-        { key: "city", q: { en: "Which city and state do you live in?", pcm: "Which city and state you dey live?" } },
-        { key: "education", q: { en: "Your highest education: school, course or certificate, and year.", pcm: "Your highest education: school, course or certificate, and year." } },
-        { key: "experience", q: { en: "Your work experience. Where have you worked, and what did you do there? If none yet, type: none.", pcm: "Your work experience. Where you don work, wetin you do there? If none yet, type: none." } },
-        { key: "skills", q: { en: "List your skills, separated by commas. Example: Microsoft Excel, customer service, driving.", pcm: "List your skills, separate dem with comma. Example: Microsoft Excel, customer service, driving." } }
+        { key: "role", qKey: "cvRole" },
+        { key: "contact", qKey: "cvContact" },
+        { key: "city", qKey: "cvCity" },
+        { key: "education", qKey: "cvEducation" },
+        { key: "experience", qKey: "cvExperience" },
+        { key: "skills", qKey: "cvSkills" }
       ],
       build: function (a) {
         var skills = a.skills.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
@@ -437,21 +530,18 @@
           "REFERENCES",
           "Available on request."
         ];
-        return { title: "Your CV", body: lines.join("\n") };
+        return { title: g("yourCv"), body: lines.join("\n") };
       }
     },
     letter: {
       label: "Application Letter",
-      intro: {
-        en: "Let us write your application letter. First, what is your full name?",
-        pcm: "Make we write your application letter. First, wetin be your full name?"
-      },
+      introKey: "letterIntro",
       steps: [
         { key: "name" },
-        { key: "address", q: { en: "Your address or area and city, in one line.", pcm: "Your address or area and city, for one line." } },
-        { key: "org", q: { en: "Which company or organisation are you writing to?", pcm: "Which company or organisation you dey write to?" } },
-        { key: "role", q: { en: "What position or purpose is the letter for?", pcm: "Which position or purpose the letter be for?" } },
-        { key: "strength", q: { en: "In one line, why are you a good fit? Your qualification or strongest experience.", pcm: "For one line, why you be good fit? Your qualification or strongest experience." } }
+        { key: "address", qKey: "letterAddress" },
+        { key: "org", qKey: "letterOrg" },
+        { key: "role", qKey: "letterRole" },
+        { key: "strength", qKey: "letterStrength" }
       ],
       build: function (a) {
         var today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
@@ -476,7 +566,7 @@
           "Yours faithfully,",
           titleCase(a.name)
         ];
-        return { title: "Your application letter", body: lines.join("\n") };
+        return { title: g("yourLetter"), body: lines.join("\n") };
       }
     }
   };
@@ -494,15 +584,13 @@
     if (!def) return;
     flow = { service: service, step: 0, answers: {} };
     quickReplies.innerHTML = "";
-    addMsg(def.intro[lang] || def.intro.en, "bot", service);
+    addMsg(g(def.introKey), "bot", service);
     chatInput.focus();
   }
   function startRouter() {
     startTrace("router");
     trace(t("routerName") + ": listening. Tell me the task and I will route it to the right specialist.");
-    addMsg(lang === "pcm"
-      ? "Na Router Agent be this. Tell me wetin you need, CV, letter, exam topic or research, I go send am go the right agent."
-      : "Router Agent here. Tell me what you need, CV, letter, exam topic or research, and I will route it to the right agent.", "bot", "router");
+    addMsg(g("routerIntro"), "bot", "router");
     setActiveAgent(null);
     if (traceBlock) traceBlock.open = false;
     chatInput.focus();
@@ -511,9 +599,7 @@
     startTrace("guard");
     var guard = window.SFD_AGENTS.guardCheck({ type: "stake", phase: "preview", amount: 0 });
     trace(t("guardName") + ": " + guard.reason, "blocked");
-    addMsg(lang === "pcm"
-      ? "Na Guard Agent be this. I dey check every money action before e fit move. Stake and burn still dey phase 2 preview, so I don block dem plainly. No wallet connected, nothing move."
-      : "Guard Agent here. I check every money action before it can move. Stake and burn are still phase 2 preview, so I blocked them plainly. No wallet connected, nothing moved.", "bot", "guard");
+    addMsg(g("guardIntro"), "bot", "guard");
     setActiveAgent(null);
   }
 
@@ -525,7 +611,7 @@
     trace(agentName(flow.service) + ": answer " + flow.step + " of " + def.steps.length + " collected on-device.");
     if (flow.step < def.steps.length) {
       var next = def.steps[flow.step];
-      addMsg(next.q[lang] || next.q.en, "bot", flow.service);
+      addMsg(g(next.qKey), "bot", flow.service);
       return;
     }
     var service = flow.service;
@@ -534,18 +620,18 @@
     if (!spendCredits(COSTS[service])) { addMsg(t("notEnough"), "bot", "router"); return; }
     trace(agentName(service) + ": building result on-device, " + COSTS[service] + " credits spent, " + creditsLeft + " left.");
     var out = def.build(answers);
-    addMsg(lang === "pcm" ? "Done. Na your result be this." : "Done. Here is your result.", "bot", service);
+    addMsg(g("done"), "bot", service);
     showResult(out.title, out.body, def.label, COSTS[service], service);
   }
 
   /* ---------- exam explainer ---------- */
   function startExam() {
     flow = { service: "exam", step: "subject", answers: {} };
-    addMsg(lang === "pcm" ? "Which subject you wan make I explain?" : "Which subject should I explain?", "bot", "exam");
+    addMsg(g("examSubject"), "bot", "exam");
     setQuickReplies(Object.keys(EXAM_DATA), function (subject) {
       flow.answers.subject = subject;
       flow.step = "topic";
-      addMsg(lang === "pcm" ? "Good. Pick topic:" : "Good. Pick a topic:", "bot", "exam");
+      addMsg(g("examTopic"), "bot", "exam");
       setQuickReplies(EXAM_DATA[subject].map(function (x) { return x.topic; }), function (topicName) {
         var item = EXAM_DATA[subject].filter(function (x) { return x.topic === topicName; })[0];
         flow = null;
@@ -570,15 +656,13 @@
     if (prefilled) { runResearch(prefilled); return; }
     flow = { service: "research", step: "question", answers: {} };
     quickReplies.innerHTML = "";
-    addMsg(lang === "pcm"
-      ? "Ask me anything wey you wan research. I go break am into small questions, check sources, then answer for your language. E cost 4 credits."
-      : "Ask me anything you want researched. I will split it into smaller questions, check sources, then answer in your language. It costs 4 credits.", "bot", "research");
+    addMsg(g("researchIntro"), "bot", "research");
     chatInput.focus();
   }
 
   var researchInFlight = false;
   function runResearch(question) {
-    if (researchInFlight) { addMsg(lang === "pcm" ? "Research still dey run, wait small." : "Research is still running, please wait.", "bot", "research"); return; }
+    if (researchInFlight) { addMsg(g("researchWait"), "bot", "research"); return; }
     if (creditsLeft < COSTS.research) { addMsg(t("notEnough"), "bot", "router"); return; }
     researchInFlight = true;
     if (!traceFeed || activeAgent !== "research") {
@@ -624,7 +708,7 @@
     if (!sources.length) return;
     var div = document.createElement("div");
     div.className = "sources";
-    var html = "<h4>" + (lang === "pcm" ? "Sources" : "Sources") + "</h4><ul>";
+    var html = "<h4>" + esc(g("sources")) + "</h4><ul>";
     sources.forEach(function (s) {
       var safeUrl = /^https?:\/\//i.test(String(s.url || "")) ? s.url : null;
       html += "<li>" + (safeUrl
@@ -661,9 +745,7 @@
     }
     startTrace("router");
     trace(t("routerName") + ": no clear intent yet, offering the specialists.");
-    addMsg(lang === "pcm"
-      ? "I hear you. I fit do CV, application letter, exam topics, or research with sources. Tap one agent chip for down, or just ask your question."
-      : "I hear you. I can do CVs, application letters, exam topics, or research with sources. Tap an agent chip below, or just ask your question.", "bot", "router");
+    addMsg(g("freeFallback"), "bot", "router");
     setActiveAgent(null);
     if (traceBlock) traceBlock.open = false;
   }
@@ -683,11 +765,11 @@
       if (flow.step === "subject" && matchSubject) {
         quickReplies.innerHTML = "";
         flow = null;
-        addMsg(lang === "pcm" ? "Good. Pick topic:" : "Good. Pick a topic:", "bot", "exam");
+        addMsg(g("examTopic"), "bot", "exam");
         startExamWithSubject(matchSubject);
         return;
       }
-      addMsg(lang === "pcm" ? "Tap one of the options make we continue." : "Tap one of the options so we can continue.", "bot", "exam");
+      addMsg(g("examPick"), "bot", "exam");
       return;
     }
     freeChat(text);
@@ -755,6 +837,13 @@
   /* Result actions use delegation so restored history chats keep
      working copy and download buttons. */
   chatLog.addEventListener("click", function (e) {
+    var speakBtn = e.target.closest ? e.target.closest("[data-action=\"speak\"]") : null;
+    if (speakBtn) {
+      var holder = speakBtn.closest(".msg");
+      var speakBody = holder ? (holder.querySelector(".msg-body") || holder.querySelector("div div") || holder) : null;
+      speakText(speakBody ? (speakBody.innerText || speakBody.textContent) : "", speakBtn);
+      return;
+    }
     var btn = e.target.closest ? e.target.closest(".result-actions button") : null;
     if (!btn) return;
     var result = btn.closest(".msg.result");
@@ -790,7 +879,7 @@
       try { localStorage.setItem("sfd-theme", theme); } catch (e) { /* private mode */ }
     }
     var meta = document.getElementById("themeColor");
-    if (meta) meta.setAttribute("content", theme === "dark" ? "#0b120e" : "#f4f1e8");
+    if (meta) meta.setAttribute("content", theme === "dark" ? "#171717" : "#faf9f7");
     if (themeToggle) {
       themeToggle.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
       themeToggle.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
@@ -816,7 +905,7 @@
   /* ---------- language ---------- */
   function applyLanguage() {
     document.documentElement.lang = lang === "pcm" ? "en" : lang;
-    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.documentElement.dir = (lang === "ar" || lang === "ur") ? "rtl" : "ltr";
     var current = LANGUAGES.filter(function (l) { return l.code === lang; })[0];
     document.getElementById("langToggle").textContent = current ? current.name : "Pidgin";
     document.getElementById("brandSub").textContent = t("brandSub");
@@ -889,6 +978,7 @@
   burnRange.addEventListener("input", renderStake);
 
   /* ---------- boot ---------- */
+  setupVoiceInput();
   applyLanguage();
   renderStake();
   if (chats.length) {

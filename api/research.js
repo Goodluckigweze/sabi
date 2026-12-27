@@ -15,13 +15,20 @@
    daily allowance is shared across all users of the key, so the
    cost governor caps stay hard.
 
+   Live sources need no signup and no spend: keyless Wikipedia and
+   DuckDuckGo instant answers feed the model by default, with
+   honest coverage labelling. A keyed search provider is optional
+   and sits behind SEARCH_API_KEY with the keyless path as fallback.
+
    Environment variables:
      FREEAI_API_KEY       free.ai key, checked first
      FREEAI_MODEL         optional free.ai model override
                           (default qwen7b, the free tier model)
      OPENROUTER_API_KEY   model provider key (OpenAI-compatible)
      FIREWORKS_API_KEY    alternative model provider key
-     SEARCH_API_KEY       optional search provider key (Tavily-style)
+     SEARCH_API_KEY       optional search provider key (Tavily-style);
+                          unset means keyless Wikipedia plus
+                          DuckDuckGo sources, no signup, no spend
      MODEL_SMALL          optional small model name override
      MODEL_STANDARD       optional standard model name override
      MODEL_DEEP           optional deep model name override
@@ -34,7 +41,7 @@
 var agents = require("../agents.js");
 
 var MAX_QUESTION_CHARS = 500;
-var ALLOWED_LANGUAGES = ["pcm", "zh", "ru", "hi", "tr", "vi", "id", "ar", "fr", "es", "pt", "en"];
+var ALLOWED_LANGUAGES = ["pcm", "zh", "ru", "hi", "tr", "vi", "id", "ar", "fr", "es", "pt", "bn", "ur", "sw", "ja", "ko", "de", "it", "en"];
 /* Simple in-memory rate limit per instance. Protects the shared
    free daily allowance from one abusive client. Serverless
    instances reset, so this is a brake, not a wall. */
@@ -88,15 +95,68 @@ function provider(env) {
   return null;
 }
 
-function fetchWithTimeout(url, options) {
+function fetchWithTimeout(url, options, timeoutMs) {
   var controller = new AbortController();
-  var timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
+  var timer = setTimeout(function () { controller.abort(); }, timeoutMs || TIMEOUT_MS);
+  options = options || {};
   options.signal = controller.signal;
   return fetch(url, options).finally(function () { clearTimeout(timer); });
 }
 
+var SEARCH_TIMEOUT_MS = 6000;
+var USER_AGENT = "SentientFrontDoor/1.0 (open source demo; research sources)";
+
+function stripTags(s) {
+  return String(s || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+}
+function safeSource(title, url, snippet) {
+  if (!/^https?:\/\//i.test(String(url || ""))) return null;
+  return { title: stripTags(title).slice(0, 160) || url, url: url, snippet: stripTags(snippet).slice(0, 400) };
+}
+
+/* Keyless source 1: Wikipedia search API. No key, no signup. */
+function wikipediaSearch(query) {
+  var url = "https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=3&srsearch=" +
+    encodeURIComponent(query);
+  return fetchWithTimeout(url, { headers: { "User-Agent": USER_AGENT } }, SEARCH_TIMEOUT_MS)
+    .then(function (res) { return res.ok ? res.json() : null; })
+    .then(function (data) {
+      var hits = (data && data.query && data.query.search) || [];
+      return hits.map(function (h) {
+        return safeSource(h.title,
+          "https://en.wikipedia.org/wiki/" + encodeURIComponent(String(h.title).replace(/ /g, "_")),
+          h.snippet);
+      }).filter(Boolean);
+    }).catch(function () { return []; });
+}
+
+/* Keyless source 2: DuckDuckGo instant answers. No key, no signup. */
+function duckDuckGoSearch(query) {
+  var url = "https://api.duckduckgo.com/?format=json&no_html=1&skip_disambig=1&q=" +
+    encodeURIComponent(query);
+  return fetchWithTimeout(url, { headers: { "User-Agent": USER_AGENT } }, SEARCH_TIMEOUT_MS)
+    .then(function (res) { return res.ok ? res.json() : null; })
+    .then(function (data) {
+      if (!data) return [];
+      var out = [];
+      var main = safeSource(data.Heading || query, data.AbstractURL, data.AbstractText);
+      if (main && data.AbstractText) out.push(main);
+      (data.RelatedTopics || []).forEach(function (topic) {
+        if (out.length >= 3) return;
+        var item = safeSource(topic.Text, topic.FirstURL, topic.Text);
+        if (item && topic.Text) out.push(item);
+      });
+      return out;
+    }).catch(function () { return []; });
+}
+
+function keylessSearch(query) {
+  return Promise.all([wikipediaSearch(query), duckDuckGoSearch(query)])
+    .then(function (batches) { return batches[0].concat(batches[1]); });
+}
+
 function searchWeb(query, env) {
-  if (!env.SEARCH_API_KEY) return Promise.resolve([]);
+  if (!env.SEARCH_API_KEY) return keylessSearch(query);
   return fetchWithTimeout("https://api.tavily.com/search", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -111,10 +171,11 @@ function searchWeb(query, env) {
     return res.json();
   }).then(function (data) {
     var results = (data && data.results) || [];
-    return results.map(function (r) {
-      return { title: r.title || r.url, url: r.url, snippet: (r.content || "").slice(0, 400) };
-    });
-  }).catch(function () { return []; });
+    var mapped = results.map(function (r) {
+      return safeSource(r.title || r.url, r.url, r.content);
+    }).filter(Boolean);
+    return mapped.length ? mapped : keylessSearch(query);
+  }).catch(function () { return keylessSearch(query); });
 }
 
 function synthesise(question, subQuestions, sources, language, tierInfo, env) {
@@ -126,7 +187,8 @@ function synthesise(question, subQuestions, sources, language, tierInfo, env) {
     : "No live sources were available. Answer from general knowledge and say so plainly.";
   var prompt =
     "Answer the research question in the language with code \"" + language + "\" " +
-    "(pcm means Nigerian Pidgin). Be clear and practical for a beginner. " +
+    "(pcm means Nigerian Pidgin, bn Bengali, ur Urdu, sw Swahili, ja Japanese, " +
+    "ko Korean, de German, it Italian). Be clear and practical for a beginner. " +
     "Use the sub-questions as structure. Cite sources by number like [1] when you use them. " +
     "If sources are missing, say the answer is from general knowledge.\n\n" +
     "Question: " + question + "\n\nSub-questions:\n- " + subQuestions.join("\n- ") +
@@ -177,9 +239,20 @@ function handleResearch(body, env) {
   var subQuestions = agents.planSubQuestions(question).slice(0, MAX_SUB_QUESTIONS);
 
   if (!provider(env)) {
-    var demo = agents.demoResearch(question, language);
-    demo.tier = tierInfo.tier;
-    return Promise.resolve({ status: 200, json: demo });
+    return keylessSearch(question).then(function (found) {
+      var demo = agents.demoResearch(question, language);
+      demo.tier = tierInfo.tier;
+      var seenDemo = {};
+      demo.sources = found.filter(function (s) {
+        if (!s.url || seenDemo[s.url]) return false;
+        seenDemo[s.url] = true;
+        return true;
+      }).slice(0, MAX_SOURCES).map(function (s) { return { title: s.title, url: s.url }; });
+      if (demo.sources.length) {
+        demo.note = "Offline demo answer, no model key configured. Live keyless sources from Wikipedia and DuckDuckGo are listed below.";
+      }
+      return { status: 200, json: demo };
+    });
   }
 
   var searches = subQuestions.slice(0, 2).map(function (sq) { return searchWeb(sq, env); });
@@ -209,8 +282,10 @@ function handleResearch(body, env) {
             tier: tierInfo.tier,
             provider: provider(env).name,
             note: sources.length
-              ? "Live answer with sources listed."
-              : "Live model answer. No search key configured, so no live sources."
+              ? (env.SEARCH_API_KEY
+                ? "Live answer with sources listed."
+                : "Live answer with keyless sources from Wikipedia and DuckDuckGo. Coverage is strongest on factual topics; breaking news needs a keyed search provider.")
+              : "Live model answer. No live sources found for this question, so this is from model knowledge."
           }
         };
       });
@@ -260,3 +335,6 @@ module.exports.handleResearch = handleResearch;
 module.exports.pickTier = pickTier;
 module.exports.provider = provider;
 module.exports.modelFor = modelFor;
+module.exports.keylessSearch = keylessSearch;
+module.exports.safeSource = safeSource;
+module.exports.ALLOWED_LANGUAGES = ALLOWED_LANGUAGES;

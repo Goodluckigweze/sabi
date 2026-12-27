@@ -4,17 +4,18 @@ Free daily-need AI chat in Pidgin and world languages, built for cheap phones an
 
 ## About
 
-Sentient Front Door is an open source front door for everyday AI help. It serves people the market skipped: a job seeker who needs a CV today, a student revising for WAEC or JAMB on a cheap Android phone, a trader who needs a formal letter without paying a cafe. The chat opens in Pidgin for Nigeria, with Chinese, Russian, Hindi, Turkish, Vietnamese, Indonesian, Arabic, French, Spanish, Portuguese and English in the launch language picker, ordered to prioritise languages of crypto-restricted and crypto-negative countries, and a clear path to more languages. Later phases add SENT staking for daily credits, burn for extra credits, agent transactions through MCP tools, an MPC wallet with spending limits, and signed receipts for every paid action. The code is open, the product runs on hardware people actually own, and user answers stay on the phone in this demo.
+Sentient Front Door is an open source front door for everyday AI help. It serves people the market skipped: a job seeker who needs a CV today, a student revising for WAEC or JAMB on a cheap Android phone, a trader who needs a formal letter without paying a cafe. The chat opens in Pidgin for Nigeria, with nineteen languages in the picker: Chinese, Russian, Hindi, Turkish, Vietnamese, Indonesian, Arabic, French, Spanish, Portuguese, Bengali, Urdu, Swahili, Japanese, Korean, German, Italian and English, ordered to prioritise languages of crypto-restricted and crypto-negative countries. Later phases add SENT staking for daily credits, burn for extra credits, agent transactions through MCP tools, an MPC wallet with spending limits, and signed receipts for every paid action. The code is open, the product runs on hardware people actually own, and user answers stay on the phone in this demo.
 
 Suggested repository description: Open source daily-need AI chat in Pidgin and world languages, built for cheap phones, with SENT stake and burn credits in later phases.
 
 Suggested topics: open-source, ai-chat, pidgin, multilingual, pwa, sentient, web3, nigeria, education, jobs
 
-## What works in MVP v0
+## What works now, Phase 1 shipped
 
 - Chat interface built for cheap Android phones and bad network. No heavy frameworks, no build step, no backend, no paid APIs.
-- Language picker at first launch, in this order: Pidgin (Nigeria), Chinese, Russian, Hindi, Turkish, Vietnamese, Indonesian, Arabic, French, Spanish, Portuguese, English. The order prioritises languages of crypto-restricted and crypto-negative countries, where open AI access matters most. Switch any time from the header. More languages are planned.
-- Honest translation scope: main screens are translated for every launch language. Guided service questions run in full in Pidgin and English in v0. Full translation for the other languages is the next step, and the picker says so plainly.
+- Language picker at first launch, nineteen languages in this order: Pidgin (Nigeria), Chinese, Russian, Hindi, Turkish, Vietnamese, Indonesian, Arabic, French, Spanish, Portuguese, Bengali, Urdu, Swahili, Japanese, Korean, German, Italian, English. The order prioritises languages of crypto-restricted and crypto-negative countries, where open AI access matters most. Switch any time from the header. Arabic and Urdu render right to left.
+- Full guided translation: main screens and every guided service question are translated for all nineteen languages. Translations are functional, native-speaker review continues as a quality pass, and the picker says so plainly. Exam topic content stays WAEC and JAMB English, as the exams themselves are.
+- Voice notes: microphone button in the composer uses browser speech recognition in the chosen language where supported, with a plain unsupported message where it is not. Every answer carries a speaker control that reads it aloud with browser text to speech. No voice service signup, no spend.
 - CV Builder: guided questions in chat, formatted CV at the end, copy or download as text.
 - Application Letter: guided questions, formal letter ready to submit, copy or download.
 - Exam Explainer: WAEC and JAMB topics across eight subjects, simple explanation, key points, practice question with answer reveal.
@@ -22,12 +23,12 @@ Suggested topics: open-source, ai-chat, pidgin, multilingual, pwa, sentient, web
 - Receipt card after every completed task: task name, task ID, time, credits spent, and a client side proof hash of the result.
 - Installable PWA feel: web app manifest plus service worker, so the app shell works offline after first load.
 - Stake and burn panel as a clearly marked phase 2 preview with mock state only. No wallet connection, no real transactions.
-- Roadmap panel in the app menu listing every pending feature with an honest phase label: stake and burn credits, live sources, voice notes, full native-reviewed translation, more languages, MCP agent transactions, MPC wallet, guard checks, signed on-chain receipts, builder services and earnings. Nothing on the roadmap claims to be live.
+- Roadmap panel in the app menu listing only what is still pending, with honest phase labels: Phase 2 stake and burn credits, Phase 3 MCP agent transactions, MPC wallet, guard checks, signed on-chain receipts, builder services and earnings. Phase 1 shipped and left the roadmap. Nothing on the roadmap claims to be live.
 - Agent layer is the visible centre: a familiar chatbot shell with saved chat history in a sidebar or mobile drawer, agent chips inside the chat, the acting agent named on every answer, and a collapsible live trace inside the conversation showing routing, skill, cost governor, model call and receipt steps as they happen. A router agent reads the chosen language and intent, then routes to a specialist. Specialists are open skill cards in the skills folder, following the EvoSkill pattern from Sentient (Apache License 2.0) with attribution.
-- Ask and Research service: splits a question into sub-questions, searches when a search key is configured, and synthesises an answer in the chosen language with sources listed. The flow adapts the OpenDeepSearch approach from Sentient (Apache License 2.0) in our own code, with attribution. The live trace shows router, specialist, governor and receipt steps in plain words, tied to the real routing and model call timing.
+- Ask and Research service: splits a question into sub-questions, searches live sources keylessly through Wikipedia and DuckDuckGo instant answers (no signup, no spend), and synthesises an answer in the chosen language with sources listed and coverage labelled honestly. A keyed search provider behind SEARCH_API_KEY is optional, with the keyless path as fallback. The flow adapts the OpenDeepSearch approach from Sentient (Apache License 2.0) in our own code, with attribution. The live trace shows router, specialist, governor and receipt steps in plain words, tied to the real routing and model call timing.
 - Guard check stub stands before every future money action. In this demo it blocks stake and burn plainly, because they are phase 2 preview only.
 
-## What is not in v0
+## What is not shipped yet
 
 - No live AI model by default. CV, letter and exam services use real client side logic and a built in exam dataset. Research runs live only when a provider key is set on the server. With no key, research returns a clearly labelled offline demo answer from built in data, so the demo never breaks and never spends money.
 - No wallet, staking contract, burn flow, MCP tools or MPC signing yet. Those are phase 2 and phase 3, shown as mock UI so reviewers can see the shape.
@@ -35,7 +36,7 @@ Suggested topics: open-source, ai-chat, pidgin, multilingual, pwa, sentient, web
 
 ## Roadmap
 
-Phase 1, front door: this demo, plus more exam content, voice note input, and full guided translation for every launch language.
+Phase 1, front door: shipped. Live-source research with keyless Wikipedia and DuckDuckGo sources, voice notes in and out through browser speech, guided questions in all nineteen languages, and the Phase 1 language wave (Bengali, Urdu, Swahili, Japanese, Korean, German, Italian).
 
 Phase 2, credits economy: stake SENT past a threshold for a daily credit allowance that refreshes every day, burn a little SENT for extra credits at once, live price based rates, signed receipts on every credit movement.
 
@@ -65,7 +66,10 @@ See .env.example for the names:
   override with FREEAI_MODEL.
 - OPENROUTER_API_KEY or FIREWORKS_API_KEY: paid model provider
   keys, used only when no free.ai key is set.
-- SEARCH_API_KEY: optional search provider key for live sources.
+- SEARCH_API_KEY: optional Tavily-style search key. Without it,
+  research still searches live sources keylessly through Wikipedia
+  and DuckDuckGo, with coverage labelled honestly. The keyed
+  provider only upgrades coverage, for example breaking news.
 - MODEL_SMALL, MODEL_STANDARD, MODEL_DEEP: optional model
   overrides for the paid providers.
 
@@ -104,9 +108,9 @@ With no key set, nothing is called and nothing is spent.
 ## File layout
 
 - index.html: page structure
-- styles.css: premium design system, light and dark themes from one token set, one-tap header toggle persisted on device and system aware on first load
-- data.js: interface strings for twelve languages, exam topic dataset
-- app.js: chat logic, guided flows, credits, receipts, language picker, theme toggle, mock stake and burn
+- styles.css: premium consumer chatbot design system, warm white and soft charcoal neutrals with one restrained violet accent, light and dark themes from one token set, one-tap header toggle persisted on device and system aware on first load
+- data.js: interface strings and guided questions for nineteen languages, exam topic dataset
+- app.js: chat logic, guided flows in every language, voice notes, credits, receipts, language picker, theme toggle, mock stake and burn
 - agents.js: router agent, specialist skill registry, guard check stub, offline research demo
 - skills/: open specialist skill cards, EvoSkill pattern with attribution
 - api/research.js: Vercel serverless research function, keys from environment only

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" id="themeColor" content="#f4f1e8">
+<meta name="theme-color" id="themeColor" content="#faf9f7">
 <meta name="color-scheme" content="light dark">
 <script>
 (function () {
@@ -40,7 +40,7 @@
       <div class="credit-bar"><div id="creditFill"></div></div>
       <p class="credit-note" id="creditNote">Credits refresh every day. Stake SENT for more daily credits dey come for phase 2.</p>
       <button id="roadmapBtn" class="profile-btn" type="button" data-i18n="roadmapBtn">Roadmap and SENT credits</button>
-      <p class="foot-note" id="footText">Open source demo. Your answers stay for your phone. Receipts prove every completed task.</p>
+      <p class="foot-note" id="footText">Open source demo. Your answers stay for your phone, research questions go server. Receipts prove every completed task.</p>
     </div>
   </aside>
   <div id="scrim" class="scrim" hidden></div>
@@ -69,7 +69,7 @@
     <section class="chat-panel" aria-label="Chat">
       <div id="emptyState" class="empty-state">
         <h1 id="introTitle">Wetin you need today?</h1>
-        <p id="introText">Free help for the tasks wey matter: CV, application letter, exam topics, research with sources. E dey work for cheap phone, even when network no good. No sign up, nothing dey leave your phone for this demo.</p>
+        <p id="introText">Free help for the tasks wey matter: CV, application letter, exam topics, research with live sources, voice notes for your language. E dey work for cheap phone, even when network no good. No sign up. Research question dey go server, everything else dey stay for your phone.</p>
         <div class="starter-grid"><button class="starter-card" type="button" data-service="cv"><span class="starter-agent"><span class="agent-mark agent-mark-sm" aria-hidden="true">CV</span><span data-i18n="cvAgentName">CV Agent</span></span><strong data-i18n="cvName">CV Builder</strong><span data-i18n="cvDesc">Answer small questions, collect clean CV</span><span class="service-cost">5 credits</span></button><button class="starter-card" type="button" data-service="letter"><span class="starter-agent"><span class="agent-mark agent-mark-sm" aria-hidden="true">L</span><span data-i18n="letterAgentName">Letter Agent</span></span><strong data-i18n="letterName">Application Letter</strong><span data-i18n="letterDesc">Formal letter wey ready to submit</span><span class="service-cost">3 credits</span></button><button class="starter-card" type="button" data-service="exam"><span class="starter-agent"><span class="agent-mark agent-mark-sm" aria-hidden="true">E</span><span data-i18n="examAgentName">Exam Agent</span></span><strong data-i18n="examName">Exam Explainer</strong><span data-i18n="examDesc">WAEC and JAMB topics, simple breakdown</span><span class="service-cost">1 credit</span></button><button class="starter-card" type="button" data-service="research"><span class="starter-agent"><span class="agent-mark agent-mark-sm" aria-hidden="true">Q</span><span data-i18n="researchAgentName">Research Agent</span></span><strong data-i18n="researchName">Ask and Research</strong><span data-i18n="researchDesc">Ask anything, get answer with sources</span><span class="service-cost">4 credits</span></button></div>
       </div>
       <div id="chatLog" class="chat-log" aria-live="polite"></div>
@@ -78,6 +78,9 @@
         <div class="agent-chips" aria-label="Agents"><button type="button" class="agent-chip" data-agent="router"><span class="agent-mark agent-mark-sm" aria-hidden="true">R</span><span data-i18n="routerName">Router Agent</span><span class="status-dot status-live" aria-hidden="true"></span></button><button type="button" class="agent-chip" data-agent="cv"><span class="agent-mark agent-mark-sm" aria-hidden="true">CV</span><span data-i18n="cvAgentName">CV Agent</span><span class="status-dot status-device" aria-hidden="true"></span></button><button type="button" class="agent-chip" data-agent="letter"><span class="agent-mark agent-mark-sm" aria-hidden="true">L</span><span data-i18n="letterAgentName">Letter Agent</span><span class="status-dot status-device" aria-hidden="true"></span></button><button type="button" class="agent-chip" data-agent="exam"><span class="agent-mark agent-mark-sm" aria-hidden="true">E</span><span data-i18n="examAgentName">Exam Agent</span><span class="status-dot status-device" aria-hidden="true"></span></button><button type="button" class="agent-chip" data-agent="research"><span class="agent-mark agent-mark-sm" aria-hidden="true">Q</span><span data-i18n="researchAgentName">Research Agent</span><span class="status-dot status-live" aria-hidden="true"></span></button><button type="button" class="agent-chip" data-agent="guard"><span class="agent-mark agent-mark-sm" aria-hidden="true">G</span><span data-i18n="guardName">Guard Agent</span><span class="status-dot status-preview" aria-hidden="true"></span></button></div>
         <form id="chatForm" class="chat-form">
           <input id="chatInput" type="text" autocomplete="off" placeholder="Type here..." aria-label="Message">
+          <button id="micBtn" type="button" aria-label="Voice input" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+          </button>
           <button id="sendBtn" type="submit" aria-label="Send">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-4.5 16-3.2-6.8z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12.3 13.2 20 4" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>
           </button>
@@ -123,14 +126,10 @@
       <h2>Roadmap, coming soon</h2>
       <span class="phase-badge">Building in the open</span>
     </div>
-    <p class="roadmap-intro">What you see above works today. Everything below is on the roadmap with an honest phase label. Nothing here is live yet, and nothing pretends to be.</p>
+    <p class="roadmap-intro">Phase 1 is live: research with live sources, voice notes, guided questions in every language, and nineteen languages in the picker. Everything below is what comes next, with an honest phase label. Nothing below is live yet, and nothing pretends to be.</p>
     <ul class="roadmap-list">
       <li><div><strong>Stake SENT for daily credits</strong><span>Stake past a threshold, collect a daily credit allowance that refreshes every day.</span></div><span class="roadmap-phase">Phase 2</span></li>
       <li><div><strong>Burn SENT for extra credits</strong><span>Burn a little SENT to a dead address, collect extra credits at once for deeper models.</span></div><span class="roadmap-phase">Phase 2</span></li>
-      <li><div><strong>Live sources for research</strong><span>Search-backed answers with fresh links, on top of live model answers.</span></div><span class="roadmap-phase">Phase 1</span></li>
-      <li><div><strong>Voice notes</strong><span>Speak instead of type, in your chosen language, built for low-literacy users.</span></div><span class="roadmap-phase">Phase 1</span></li>
-      <li><div><strong>Full guided translation, native reviewed</strong><span>Every service question in every launch language, checked by native speakers.</span></div><span class="roadmap-phase">Phase 1</span></li>
-      <li><div><strong>More languages</strong><span>Next wave after the twelve launch languages prove retention.</span></div><span class="roadmap-phase">Phase 1</span></li>
       <li><div><strong>MCP agent transactions in chat</strong><span>Agents stake, burn and pay through MCP tools, inside the conversation.</span></div><span class="roadmap-phase">Phase 3</span></li>
       <li><div><strong>MPC wallet, no seed phrase</strong><span>Split signing with spending limits the agent cannot exceed.</span></div><span class="roadmap-phase">Phase 3</span></li>
       <li><div><strong>Guard checks on every money action</strong><span>Independent pre-payment check of recipient, amount and task before anything moves.</span></div><span class="roadmap-phase">Phase 3</span></li>
@@ -144,9 +143,9 @@
 <div id="langPicker" class="lang-picker" hidden role="dialog" aria-modal="true" aria-labelledby="langPickerTitle">
   <div class="lang-card">
     <h2 id="langPickerTitle">Choose your language</h2>
-    <p class="lang-sub">Pidgin for Nigeria first, then languages of crypto-restricted countries, plus world languages. More languages dey come.</p>
+    <p class="lang-sub">Pidgin for Nigeria first, then languages of crypto-restricted countries, plus world languages. Nineteen languages, guided questions and voice notes in each one.</p>
     <div id="langOptions" class="lang-options"></div>
-    <p class="lang-note">Honest note for this demo: main screens dey translated for every language here. Guided service questions dey full for Pidgin and English first, full translation for the rest na next step.</p>
+    <p class="lang-note">Honest note: main screens and guided service questions dey translated for every language here. Translations na functional, native-speaker review dey continue as quality pass. Exam topic content na WAEC and JAMB English, as the exam itself be.</p>
     <button id="langClose" class="lang-close" type="button">Close</button>
   </div>
 </div>
