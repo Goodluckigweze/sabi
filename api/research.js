@@ -255,7 +255,13 @@ function handleResearch(body, env) {
     });
   }
 
-  var searches = subQuestions.slice(0, 2).map(function (sq) { return searchWeb(sq, env); });
+  /* Search the real question first. Generic planner templates make
+     noisy queries, so only genuine split parts join as second query. */
+  var generic = ["What are the key facts and numbers?", "What should a beginner watch out for?"];
+  var queries = [question].concat(subQuestions.filter(function (sq) {
+    return sq !== question && generic.indexOf(sq) === -1;
+  })).slice(0, 2);
+  var searches = queries.map(function (sq) { return searchWeb(sq, env); });
   return Promise.all(searches).then(function (batches) {
     var seen = {};
     var sources = [];
