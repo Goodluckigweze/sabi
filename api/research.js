@@ -31,7 +31,7 @@
                           second. Free developer prototyping terms
                           apply, not a production licence
      NVIDIA_MODEL         optional NVIDIA model override
-                          (default nvidia/nemotron-3-super-120b-a12b)
+                          (default nvidia/nemotron-3.5-lightning-30b-a3b)
      FREEAI_API_KEY       free.ai key, checked third
      FREEAI_MODEL         optional free.ai model override
                           (default qwen3-8b, faster free self-hosted model)
@@ -88,7 +88,7 @@ function modelFor(tier, env, providerName) {
      the free tier model unless FREEAI_MODEL overrides it. Deeper
      models belong behind burned credits on paid rails later. */
   if (providerName === "cerebras") return env.CEREBRAS_MODEL || "llama-3.3-70b";
-  if (providerName === "nvidia") return env.NVIDIA_MODEL || "nvidia/nemotron-3-super-120b-a12b";
+  if (providerName === "nvidia") return env.NVIDIA_MODEL || "nvidia/nemotron-3.5-lightning-30b-a3b";
   if (providerName === "free.ai") return env.FREEAI_MODEL || "qwen3-8b";
   if (tier === "deep") return env.MODEL_DEEP || "openai/gpt-4o-mini";
   if (tier === "standard") return env.MODEL_STANDARD || "openai/gpt-4o-mini";
@@ -300,10 +300,10 @@ function synthesiseWith(p, question, sources, language, tierInfo, env) {
   payload.max_tokens = tierInfo.maxTokens;
   /* The previous NVIDIA default, meta/llama-3.3-70b-instruct,
      reached end of life on 2026-08-26 and returns 410 Gone.
-     Its Nemotron 3 replacement reasons by default, which burns
+     The Nemotron 3.5 Lightning successor reasons by default, which burns
      the output cap on thinking; turn thinking off so the cap
      buys answer text and latency stays low. */
-  if (p.name === "nvidia") payload.chat_template_kwargs = { enable_thinking: false };
+  if (p.name === "nvidia" && payload.model.indexOf("nemotron") !== -1) payload.chat_template_kwargs = { enable_thinking: false };
   return fetchWithTimeout(p.url, {
     method: "POST",
     headers: {

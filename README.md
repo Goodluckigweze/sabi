@@ -66,7 +66,7 @@ See .env.example for the names:
 - CEREBRAS_API_KEY: Cerebras free tier, checked second.
   Default model llama-3.3-70b, override with CEREBRAS_MODEL.
 - NVIDIA_API_KEY: NVIDIA NIM free endpoint key, checked third.
-  Default model nvidia/nemotron-3-super-120b-a12b, override with
+  Default model nvidia/nemotron-3.5-lightning-30b-a3b, override with
   NVIDIA_MODEL. The free endpoint at build.nvidia.com runs on
   prototyping and evaluation terms, not a production licence, so
   it seeds demo quality while paid rails remain the scale path.
