@@ -17,7 +17,7 @@ var STRINGS = {
     stakeText: "Stake SENT past a threshold and collect daily credits every day. Need more? Burn a little SENT and get extra credits at once. This panel is mock state only. No wallet connection and no real transaction in this demo.",
     stakeLabel: "Stake SENT (mock)", burnLabel: "Burn SENT for credits (mock)",
     stakeNote: "Rates are examples only. Real rates will follow the live SENT price when phase 2 launches.",
-    footText: "Open source demo. Your answers stay on your phone. Receipts prove every completed task.",
+    footText: "Open source demo. Guided answers stay on your phone, research questions go to the server. Receipts carry a proof hash for every completed task.",
     placeholder: "Type here...",
     welcome: "Welcome to Sabi. I can build your CV, write an application letter, explain a WAEC or JAMB topic, or research a question with sources. Tap a service above, or just tell me what you need.",
     notEnough: "Your free credits are finished for today. They refresh tomorrow. In phase 2, staking SENT will give you more daily credits.",

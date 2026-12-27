@@ -109,7 +109,12 @@
   }
 
   /* ---------- credits ---------- */
-  function todayKey() { return new Date().toISOString().slice(0, 10); }
+  function todayKey() {
+    /* Local calendar day, so credits refresh at local midnight,
+       not at 01:00 in Nigeria on a UTC date. */
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
   function loadCredits() {
     try {
       var raw = JSON.parse(localStorage.getItem("sfd-credits") || "null");
@@ -199,7 +204,16 @@
     if (Array.isArray(savedChats)) chats = savedChats.filter(function (c) { return c && c.id && typeof c.html === "string"; }).slice(0, 40);
   } catch (e) { chats = []; }
   function persistChats() {
-    try { localStorage.setItem("sfd-chats", JSON.stringify(chats.slice(0, 40))); } catch (e) { /* private mode */ }
+    /* Cap stored history so a few long chats cannot exhaust the
+       localStorage quota and silently stop saving. Oldest chats
+       drop first; the current chat is always kept. */
+    var kept = chats.slice(0, 40);
+    var total = 0;
+    kept = kept.filter(function (c) {
+      total += (c.html || "").length;
+      return c.id === currentChatId || total <= 1500000;
+    });
+    try { localStorage.setItem("sfd-chats", JSON.stringify(kept)); } catch (e) { /* private mode or quota */ }
   }
   function currentChat() {
     return chats.filter(function (c) { return c.id === currentChatId; })[0] || null;
@@ -211,7 +225,7 @@
   function saveCurrentChat() {
     var chat = currentChat();
     if (!chat) return;
-    chat.html = chatLog.innerHTML;
+    chat.html = chatLog.innerHTML.slice(0, 400000);
     chat.ts = Date.now();
     persistChats();
     renderHistory();
@@ -272,8 +286,12 @@
     tpl.content.querySelectorAll("*").forEach(function (el) {
       Array.prototype.slice.call(el.attributes).forEach(function (attr) {
         var name = attr.name.toLowerCase();
-        var value = String(attr.value || "").trim().toLowerCase();
-        if (name.indexOf("on") === 0 || ((name === "href" || name === "src" || name === "xlink:href") && value.indexOf("javascript:") === 0)) {
+        /* Browsers strip tabs and newlines inside a scheme, so
+           compare with all whitespace and controls removed. */
+        var value = String(attr.value || "").replace(/[\u0000-\u0020]+/g, "").toLowerCase();
+        var urlAttr = name === "href" || name === "src" || name === "xlink:href" || name === "action" || name === "formaction" || name === "poster" || name === "background";
+        if (name.indexOf("on") === 0 || name === "style" || name === "srcset" ||
+            (urlAttr && (value.indexOf("javascript:") === 0 || value.indexOf("data:text/html") === 0 || value.indexOf("vbscript:") === 0))) {
           el.removeAttribute(attr.name);
         }
       });
@@ -748,7 +766,7 @@
     }
     var subs = window.SFD_AGENTS.planSubQuestions(question);
     trace(agentName("research") + " plan: " + subs.join(" | "));
-    trace("Cost governor: tier standard, output cap 600 tokens, 4 credits.");
+    trace("Cost governor: tier standard, output cap 500 tokens, 4 credits.");
     var startedAt = Date.now();
     var working = trace(agentName("research") + ": live model call started...", "active");
     var payload = { question: question, language: lang, credits: COSTS.research };
@@ -772,8 +790,10 @@
          after a provider failure costs the user nothing. */
       var charged = 0;
       if (out.mode === "live") {
-        if (!spendCredits(COSTS.research)) { addMsg(t("notEnough"), "bot", "router"); return; }
-        charged = COSTS.research;
+        /* Credits may have been spent on another task while the
+           model call ran. The answer already exists, so show it
+           and charge only what is actually available. */
+        if (spendCredits(COSTS.research)) charged = COSTS.research;
       }
       trace(t("guardName") + ": no money action in this task, nothing to block.");
       var body = out.answer;
