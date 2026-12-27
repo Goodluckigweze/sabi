@@ -62,7 +62,7 @@ See .env.example for the names:
 
 - FREEAI_API_KEY: free.ai key, checked first. A free account at
   free.ai gives 30,000 free tokens a day, so live research can run
-  at zero cost for the demo and first users. Default model qwen7b,
+  at zero cost for the demo and first users. Default model qwen3-8b,
   override with FREEAI_MODEL.
 - OPENROUTER_API_KEY or FIREWORKS_API_KEY: paid model provider
   keys, used only when no free.ai key is set.

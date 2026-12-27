@@ -23,7 +23,7 @@
    Environment variables:
      FREEAI_API_KEY       free.ai key, checked first
      FREEAI_MODEL         optional free.ai model override
-                          (default qwen7b, the free tier model)
+                          (default qwen3-8b, faster free self-hosted model)
      OPENROUTER_API_KEY   model provider key (OpenAI-compatible)
      FIREWORKS_API_KEY    alternative model provider key
      SEARCH_API_KEY       optional search provider key (Tavily-style);
@@ -58,7 +58,7 @@ function rateLimited(ip) {
   return bucket.length > RATE_MAX;
 }
 var MAX_SUB_QUESTIONS = 4;
-var MAX_SOURCES = 6;
+var MAX_SOURCES = 5;
 var TIMEOUT_MS = 25000;
 
 /* Cost governor: credits spent choose the model tier, with hard caps
@@ -67,7 +67,7 @@ var TIMEOUT_MS = 25000;
 function pickTier(credits) {
   var c = Number(credits) || 0;
   if (c >= 8) return { tier: "deep", maxTokens: 900 };
-  if (c >= 4) return { tier: "standard", maxTokens: 600 };
+  if (c >= 4) return { tier: "standard", maxTokens: 500 };
   return { tier: "small", maxTokens: 350 };
 }
 
@@ -76,7 +76,7 @@ function modelFor(tier, env, providerName) {
      30,000 tokens a day shared across all users, so every tier uses
      the free tier model unless FREEAI_MODEL overrides it. Deeper
      models belong behind burned credits on paid rails later. */
-  if (providerName === "free.ai") return env.FREEAI_MODEL || "qwen7b";
+  if (providerName === "free.ai") return env.FREEAI_MODEL || "qwen3-8b";
   if (tier === "deep") return env.MODEL_DEEP || "openai/gpt-4o-mini";
   if (tier === "standard") return env.MODEL_STANDARD || "openai/gpt-4o-mini";
   return env.MODEL_SMALL || "openai/gpt-4o-mini";
@@ -84,7 +84,7 @@ function modelFor(tier, env, providerName) {
 
 function provider(env) {
   if (env.FREEAI_API_KEY) {
-    return { name: "free.ai", url: "https://api.free.ai/v1/chat/", key: env.FREEAI_API_KEY };
+    return { name: "free.ai", url: "https://api.free.ai/v1/chat/completions", key: env.FREEAI_API_KEY };
   }
   if (env.OPENROUTER_API_KEY) {
     return { name: "openrouter", url: "https://openrouter.ai/api/v1/chat/completions", key: env.OPENROUTER_API_KEY };
@@ -114,9 +114,60 @@ function safeSource(title, url, snippet) {
   return { title: stripTags(title).slice(0, 160) || url, url: url, snippet: stripTags(snippet).slice(0, 400) };
 }
 
-/* Keyless source 1: Wikipedia search API. No key, no signup. */
-function wikipediaSearch(query) {
-  var url = "https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=3&srsearch=" +
+/* Query normalisation for search. Pidgin and non-English questions
+   returned irrelevant keyless sources because function words and
+   question framing drowned the topic. Strip stopwords (English and
+   Nigerian Pidgin), keep content keywords, search with those. */
+var STOPWORDS = {};
+("the a an and or of to in on for with is are was were be been what why how when where who which " +
+ "do does did can could should would i you he she it we they me my your our their this that these those " +
+ "please tell explain give list name meaning mean about from at by as if then than so such into " +
+ "wetin wey dey na abi sha oya make fit don go come get see say dem una im ein am for inside " +
+ "how far abeg pls").split(" ").forEach(function (w) { STOPWORDS[w] = true; });
+function keywordsOf(question) {
+  var words = String(question || "").toLowerCase()
+    .replace(/[^\p{L}\p{N}\s-]/gu, " ").split(/\s+/).filter(Boolean);
+  var seen = {};
+  return words.filter(function (w) {
+    if (w.length < 3 || STOPWORDS[w] || seen[w]) return false;
+    seen[w] = true;
+    return true;
+  }).slice(0, 8);
+}
+function normaliseQuery(question) {
+  var keys = keywordsOf(question);
+  return keys.length ? keys.join(" ") : String(question || "").trim();
+}
+/* Rank by keyword overlap, drop anything with no real overlap
+   instead of padding the list with irrelevant sources. */
+function rankSources(sources, question) {
+  var keys = keywordsOf(question);
+  if (!keys.length) return sources.slice(0, MAX_SOURCES);
+  var scored = sources.map(function (s) {
+    var title = String(s.title || "").toLowerCase();
+    var snippet = String(s.snippet || "").toLowerCase();
+    var score = 0;
+    keys.forEach(function (k) {
+      if (title.indexOf(k) !== -1) score += 3;
+      if (snippet.indexOf(k) !== -1) score += 1;
+    });
+    return { source: s, score: score };
+  }).filter(function (entry) { return entry.score >= 2; });
+  scored.sort(function (a, b) { return b.score - a.score; });
+  var seen = {};
+  return scored.map(function (e) { return e.source; }).filter(function (s) {
+    if (!s.url || seen[s.url]) return false;
+    seen[s.url] = true;
+    return true;
+  }).slice(0, MAX_SOURCES);
+}
+
+/* Keyless source 1: Wikipedia search API. No key, no signup.
+   English plus the user language edition when it differs. */
+var WIKI_LANGS = ["zh", "ru", "hi", "tr", "vi", "id", "ar", "fr", "es", "pt", "bn", "ur", "sw", "ja", "ko", "de", "it"];
+function wikipediaSearch(query, wikiLang) {
+  var lang = wikiLang || "en";
+  var url = "https://" + lang + ".wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=4&srsearch=" +
     encodeURIComponent(query);
   return fetchWithTimeout(url, { headers: { "User-Agent": USER_AGENT } }, SEARCH_TIMEOUT_MS)
     .then(function (res) { return res.ok ? res.json() : null; })
@@ -124,7 +175,7 @@ function wikipediaSearch(query) {
       var hits = (data && data.query && data.query.search) || [];
       return hits.map(function (h) {
         return safeSource(h.title,
-          "https://en.wikipedia.org/wiki/" + encodeURIComponent(String(h.title).replace(/ /g, "_")),
+          "https://" + lang + ".wikipedia.org/wiki/" + encodeURIComponent(String(h.title).replace(/ /g, "_")),
           h.snippet);
       }).filter(Boolean);
     }).catch(function () { return []; });
@@ -150,23 +201,34 @@ function duckDuckGoSearch(query) {
     }).catch(function () { return []; });
 }
 
-function keylessSearch(query) {
-  return Promise.all([wikipediaSearch(query), duckDuckGoSearch(query)])
-    .then(function (batches) { return batches[0].concat(batches[1]); });
+function keylessSearch(question, language) {
+  var query = normaliseQuery(question);
+  var jobs = [wikipediaSearch(query, "en"), duckDuckGoSearch(query)];
+  if (language && WIKI_LANGS.indexOf(language) !== -1) {
+    jobs.push(wikipediaSearch(query, language));
+  }
+  return Promise.all(jobs).then(function (batches) {
+    var all = [];
+    batches.forEach(function (b) { all = all.concat(b); });
+    return rankSources(all, question);
+  });
 }
 
-function searchWeb(query, env) {
-  if (!env.SEARCH_API_KEY) return keylessSearch(query);
+/* Keyed search drops in with SEARCH_API_KEY alone, no code change.
+   Tavily-style contract. Keyless ranked sources stay the fallback. */
+function searchWeb(question, env, language) {
+  if (!env.SEARCH_API_KEY) return keylessSearch(question, language);
   return fetchWithTimeout("https://api.tavily.com/search", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       api_key: env.SEARCH_API_KEY,
-      query: query,
-      max_results: 3,
-      search_depth: "basic"
+      query: normaliseQuery(question),
+      max_results: 5,
+      search_depth: "basic",
+      include_answer: false
     })
-  }).then(function (res) {
+  }, SEARCH_TIMEOUT_MS).then(function (res) {
     if (!res.ok) return [];
     return res.json();
   }).then(function (data) {
@@ -174,25 +236,23 @@ function searchWeb(query, env) {
     var mapped = results.map(function (r) {
       return safeSource(r.title || r.url, r.url, r.content);
     }).filter(Boolean);
-    return mapped.length ? mapped : keylessSearch(query);
-  }).catch(function () { return keylessSearch(query); });
+    var ranked = rankSources(mapped, question);
+    return ranked.length ? ranked : keylessSearch(question, language);
+  }).catch(function () { return keylessSearch(question, language); });
 }
 
 function synthesise(question, subQuestions, sources, language, tierInfo, env) {
   var p = provider(env);
   var sourceText = sources.length
     ? sources.map(function (s, i) {
-        return "[" + (i + 1) + "] " + s.title + " " + (s.url || "") + "\n" + (s.snippet || "");
+        return "[" + (i + 1) + "] " + s.title + "\n" + String(s.snippet || "").slice(0, 240);
       }).join("\n\n")
     : "No live sources were available. Answer from general knowledge and say so plainly.";
   var prompt =
-    "Answer the research question in the language with code \"" + language + "\" " +
-    "(pcm means Nigerian Pidgin, bn Bengali, ur Urdu, sw Swahili, ja Japanese, " +
-    "ko Korean, de German, it Italian). Be clear and practical for a beginner. " +
-    "Use the sub-questions as structure. Cite sources by number like [1] when you use them. " +
-    "If sources are missing, say the answer is from general knowledge.\n\n" +
-    "Question: " + question + "\n\nSub-questions:\n- " + subQuestions.join("\n- ") +
-    "\n\nSources:\n" + sourceText;
+    "Answer in language code \"" + language + "\" (pcm is Nigerian Pidgin). " +
+    "Clear, practical, beginner friendly, under 350 words. " +
+    "Cite sources like [1] when used. If none, say it is from general knowledge.\n\n" +
+    "Question: " + question + "\n\nSources:\n" + sourceText;
   var payload = {
     model: modelFor(tierInfo.tier, env, p.name),
     messages: [
@@ -200,11 +260,10 @@ function synthesise(question, subQuestions, sources, language, tierInfo, env) {
       { role: "user", content: prompt }
     ]
   };
-  /* OpenAI-compatible providers accept max_tokens. The verified
-     free.ai contract is messages plus model, so only send the cap
-     where it is known to be accepted, and enforce the output cap
-     locally for every provider. */
-  if (p.name !== "free.ai") payload.max_tokens = tierInfo.maxTokens;
+  /* All providers here use OpenAI-compatible completions, so the
+     output cap travels with the request and is also enforced
+     locally. Capping output is the biggest latency and token win. */
+  payload.max_tokens = tierInfo.maxTokens;
   return fetchWithTimeout(p.url, {
     method: "POST",
     headers: {
@@ -241,7 +300,7 @@ function handleResearch(body, env) {
   var subQuestions = agents.planSubQuestions(question).slice(0, MAX_SUB_QUESTIONS);
 
   if (!provider(env)) {
-    return keylessSearch(question).then(function (found) {
+    return keylessSearch(question, language).then(function (found) {
       var demo = agents.demoResearch(question, language);
       demo.tier = tierInfo.tier;
       var seenDemo = {};
@@ -257,24 +316,10 @@ function handleResearch(body, env) {
     });
   }
 
-  /* Search the real question first. Generic planner templates make
-     noisy queries, so only genuine split parts join as second query. */
-  var generic = ["What are the key facts and numbers?", "What should a beginner watch out for?"];
-  var queries = [question].concat(subQuestions.filter(function (sq) {
-    return sq !== question && generic.indexOf(sq) === -1;
-  })).slice(0, 2);
-  var searches = queries.map(function (sq) { return searchWeb(sq, env); });
-  return Promise.all(searches).then(function (batches) {
-    var seen = {};
-    var sources = [];
-    batches.forEach(function (batch) {
-      batch.forEach(function (s) {
-        if (s.url && !seen[s.url] && sources.length < MAX_SOURCES) {
-          seen[s.url] = true;
-          sources.push(s);
-        }
-      });
-    });
+  /* One normalised, ranked search. Sources fetch in parallel
+     inside searchWeb; a single query keeps latency and token
+     spend down versus fanning out planner templates. */
+  return searchWeb(question, env, language).then(function (sources) {
     return synthesise(question, subQuestions, sources, language, tierInfo, env)
       .then(function (answer) {
         return {
@@ -347,5 +392,9 @@ module.exports.pickTier = pickTier;
 module.exports.provider = provider;
 module.exports.modelFor = modelFor;
 module.exports.keylessSearch = keylessSearch;
+module.exports.searchWeb = searchWeb;
+module.exports.normaliseQuery = normaliseQuery;
+module.exports.rankSources = rankSources;
+module.exports.keywordsOf = keywordsOf;
 module.exports.safeSource = safeSource;
 module.exports.ALLOWED_LANGUAGES = ALLOWED_LANGUAGES;

@@ -336,7 +336,9 @@
     return row;
   }
   var speakingBtn = null;
+  var speakResumeTimer = null;
   function stopSpeaking() {
+    if (speakResumeTimer) { clearInterval(speakResumeTimer); speakResumeTimer = null; }
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     if (speakingBtn) {
       speakingBtn.classList.remove("speaking");
@@ -345,24 +347,80 @@
       speakingBtn = null;
     }
   }
+  /* Full-answer listening. Browsers cut long utterances (Chrome
+     pauses around 15 seconds, several engines cap length), so the
+     answer is cleaned of markdown, split into short sentence
+     chunks and queued in order. Nothing is truncated. */
+  function speechChunks(text) {
+    var clean = String(text || "")
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/`([^`]*)`/g, "$1")
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/\[\d+\]/g, "")
+      .replace(/[#>*_~|]/g, " ")
+      .replace(/https?:\/\/\S+/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!clean) return [];
+    var sentences = clean.match(/[^.!?。！？…]+[.!?。！？…]*/g) || [clean];
+    var chunks = [];
+    sentences.forEach(function (sentence) {
+      var rest = sentence.trim();
+      while (rest.length > 180) {
+        var cut = rest.lastIndexOf(" ", 180);
+        if (cut < 60) cut = 180;
+        chunks.push(rest.slice(0, cut).trim());
+        rest = rest.slice(cut).trim();
+      }
+      if (rest) chunks.push(rest);
+    });
+    return chunks.filter(Boolean);
+  }
   function speakText(text, btn) {
     if (!("speechSynthesis" in window)) { addMsg(g("voiceUnsupported"), "bot", "router"); return; }
     if (speakingBtn === btn) { stopSpeaking(); return; }
     stopSpeaking();
-    var utter = new SpeechSynthesisUtterance(String(text || "").slice(0, 1200));
-    utter.lang = voiceLang();
+    var chunks = speechChunks(text);
+    if (!chunks.length) return;
+    var langCode = voiceLang();
     var voices = window.speechSynthesis.getVoices() || [];
-    var match = voices.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf(voiceLang().slice(0, 2)) === 0; })[0];
-    if (match) utter.voice = match;
+    var match = voices.filter(function (v) {
+      return v.lang && v.lang.toLowerCase() === langCode.toLowerCase();
+    })[0] || voices.filter(function (v) {
+      return v.lang && v.lang.toLowerCase().indexOf(langCode.slice(0, 2)) === 0;
+    })[0];
     speakingBtn = btn;
     if (btn) {
       btn.classList.add("speaking");
       var label = btn.querySelector("span");
       if (label) label.textContent = g("stopSpeak");
     }
-    utter.onend = stopSpeaking;
-    utter.onerror = stopSpeaking;
-    window.speechSynthesis.speak(utter);
+    var remaining = chunks.length;
+    chunks.forEach(function (chunk) {
+      var utter = new SpeechSynthesisUtterance(chunk);
+      utter.lang = langCode;
+      if (match) utter.voice = match;
+      utter.onend = function () {
+        remaining -= 1;
+        if (remaining <= 0) stopSpeaking();
+      };
+      utter.onerror = function (event) {
+        if (event.error === "interrupted" || event.error === "canceled") return;
+        remaining -= 1;
+        if (remaining <= 0) stopSpeaking();
+      };
+      window.speechSynthesis.speak(utter);
+    });
+    /* Chrome long-speech pause bug: nudge resume while speaking. */
+    speakResumeTimer = setInterval(function () {
+      if (!window.speechSynthesis.speaking) {
+        clearInterval(speakResumeTimer);
+        speakResumeTimer = null;
+        return;
+      }
+      window.speechSynthesis.pause();
+      window.speechSynthesis.resume();
+    }, 10000);
   }
   var recognition = null;
   var listening = false;
@@ -865,7 +923,15 @@
     if (speakBtn) {
       var holder = speakBtn.closest(".msg");
       var speakBody = holder ? (holder.querySelector(".msg-body") || holder.querySelector("div div") || holder) : null;
-      speakText(speakBody ? (speakBody.innerText || speakBody.textContent) : "", speakBtn);
+      var speakValue = speakBody ? (speakBody.innerText || speakBody.textContent) : "";
+      /* Read the full answer body, then announce the source count
+         instead of reading raw links aloud. */
+      var next = holder ? holder.nextElementSibling : null;
+      if (next && next.classList.contains("sources")) {
+        var sourceCount = next.querySelectorAll("li").length;
+        if (sourceCount) speakValue += " " + g("sources") + ": " + sourceCount + ".";
+      }
+      speakText(speakValue, speakBtn);
       return;
     }
     var btn = e.target.closest ? e.target.closest(".result-actions button") : null;
