@@ -63,9 +63,6 @@ Research goes live when a model provider key is set in the hosting
 environment. Keys live only in environment variables, never in code.
 See .env.example for the names:
 
-- GROQ_API_KEY: Groq free tier, checked first for speed.
-  Default model openai/gpt-oss-120b, override with GROQ_MODEL.
-  Free limits are per account and change over time.
 - CEREBRAS_API_KEY: Cerebras free tier, checked second.
   Default model llama-3.3-70b, override with CEREBRAS_MODEL.
 - NVIDIA_API_KEY: NVIDIA NIM free endpoint key, checked third.

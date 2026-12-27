@@ -9,10 +9,9 @@
    labelled offline demo answer from built-in data, so the demo
    never breaks and never spends money.
 
-   Provider order for speed and quality: Groq, then Cerebras,
-   then NVIDIA NIM, then free.ai, then OpenRouter, then
-   Fireworks, then honest
-   labelled demo mode. Each provider is optional and env-only;
+   Provider order for speed and quality: Cerebras, then
+   NVIDIA NIM, then free.ai, then OpenRouter, then Fireworks,
+   then honest labelled demo mode. Each provider is optional and env-only;
    absence or failure falls through to the next. A free.ai
    account gives 30,000
    free tokens a day, which seeds live research at zero cost. The
@@ -25,18 +24,15 @@
    and sits behind SEARCH_API_KEY with the keyless path as fallback.
 
    Environment variables:
-     GROQ_API_KEY         Groq free tier key, checked first
-     GROQ_MODEL           optional Groq model override
-                          (default openai/gpt-oss-120b)
-     CEREBRAS_API_KEY     Cerebras free tier key, checked second
+     CEREBRAS_API_KEY     Cerebras free tier key, checked first
      CEREBRAS_MODEL       optional Cerebras model override
                           (default llama-3.3-70b)
      NVIDIA_API_KEY       NVIDIA NIM free endpoint key, checked
-                          third. Free developer prototyping terms
+                          second. Free developer prototyping terms
                           apply, not a production licence
      NVIDIA_MODEL         optional NVIDIA model override
                           (default meta/llama-3.3-70b-instruct)
-     FREEAI_API_KEY       free.ai key, checked fourth
+     FREEAI_API_KEY       free.ai key, checked third
      FREEAI_MODEL         optional free.ai model override
                           (default qwen3-8b, faster free self-hosted model)
      OPENROUTER_API_KEY   model provider key (OpenAI-compatible)
@@ -91,7 +87,6 @@ function modelFor(tier, env, providerName) {
      30,000 tokens a day shared across all users, so every tier uses
      the free tier model unless FREEAI_MODEL overrides it. Deeper
      models belong behind burned credits on paid rails later. */
-  if (providerName === "groq") return env.GROQ_MODEL || "openai/gpt-oss-120b";
   if (providerName === "cerebras") return env.CEREBRAS_MODEL || "llama-3.3-70b";
   if (providerName === "nvidia") return env.NVIDIA_MODEL || "meta/llama-3.3-70b-instruct";
   if (providerName === "free.ai") return env.FREEAI_MODEL || "qwen3-8b";
@@ -102,7 +97,6 @@ function modelFor(tier, env, providerName) {
 
 function providers(env) {
   var list = [];
-  if (env.GROQ_API_KEY) list.push({ name: "groq", url: "https://api.groq.com/openai/v1/chat/completions", key: env.GROQ_API_KEY, timeoutMs: 12000 });
   if (env.CEREBRAS_API_KEY) list.push({ name: "cerebras", url: "https://api.cerebras.ai/v1/chat/completions", key: env.CEREBRAS_API_KEY, timeoutMs: 12000 });
   if (env.NVIDIA_API_KEY) list.push({ name: "nvidia", url: "https://integrate.api.nvidia.com/v1/chat/completions", key: env.NVIDIA_API_KEY, timeoutMs: 15000 });
   if (env.FREEAI_API_KEY) list.push({ name: "free.ai", url: "https://api.free.ai/v1/chat/completions", key: env.FREEAI_API_KEY, timeoutMs: TIMEOUT_MS });
@@ -383,7 +377,7 @@ function handleResearch(body, env) {
     /* Error text is status only by construction. Strip any key
        value defensively so a key can never leak into a response. */
     var msg = String(err && err.message || err).slice(0, 120);
-    [env.GROQ_API_KEY, env.CEREBRAS_API_KEY, env.NVIDIA_API_KEY, env.FREEAI_API_KEY, env.OPENROUTER_API_KEY, env.FIREWORKS_API_KEY, env.SEARCH_API_KEY]
+    [env.CEREBRAS_API_KEY, env.NVIDIA_API_KEY, env.FREEAI_API_KEY, env.OPENROUTER_API_KEY, env.FIREWORKS_API_KEY, env.SEARCH_API_KEY]
       .forEach(function (k) { if (k) msg = msg.split(k).join("[redacted]"); });
     demo.note = "Live research failed (" + msg +
       "), so this is the labelled offline demo answer instead.";
