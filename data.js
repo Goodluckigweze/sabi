@@ -3,7 +3,7 @@
 
 var STRINGS = {
   en: {
-    brandSub: "Daily-need AI, Pidgin and world languages",
+    brandSub: "Sentient Front Door",
     introTitle: "What do you need today?",
     introText: "Free help for the tasks that matter: CV, application letter, exam topics, research with sources. Built for cheap phones and bad network. No sign up, and in this demo nothing leaves your phone.",
     creditLabel: "Daily free credits",
@@ -19,14 +19,14 @@ var STRINGS = {
     stakeNote: "Rates are examples only. Real rates will follow the live SENT price when phase 2 launches.",
     footText: "Open source demo. Your answers stay on your phone. Receipts prove every completed task.",
     placeholder: "Type here...",
-    welcome: "Welcome to Sentient Front Door. I can build your CV, write an application letter, explain a WAEC or JAMB topic, or research a question with sources. Tap a service above, or just tell me what you need.",
+    welcome: "Welcome to Sabi. I can build your CV, write an application letter, explain a WAEC or JAMB topic, or research a question with sources. Tap a service above, or just tell me what you need.",
     notEnough: "Your free credits are finished for today. They refresh tomorrow. In phase 2, staking SENT will give you more daily credits.",
     receiptTitle: "Task receipt",
     copy: "Copy result", download: "Download .txt", copied: "Copied",
     showAnswer: "Show answer"
   },
   pcm: {
-    brandSub: "Daily-need AI, Pidgin and world languages",
+    brandSub: "Sentient Front Door",
     introTitle: "Wetin you need today?",
     introText: "Free help for the tasks wey matter: CV, application letter, exam topics, research with sources. E dey work for cheap phone, even when network no good. No sign up, nothing dey leave your phone for this demo.",
     creditLabel: "Daily free credits",
@@ -42,7 +42,7 @@ var STRINGS = {
     stakeNote: "Rates na example only. Real rates go follow live SENT price when phase 2 launch.",
     footText: "Open source demo. Your answers stay for your phone. Receipts prove every completed task.",
     placeholder: "Type here...",
-    welcome: "Welcome to Sentient Front Door. I fit build your CV, write application letter, explain WAEC or JAMB topic, or research question with sources give you. Tap one service for up, or just tell me wetin you need.",
+    welcome: "Welcome to Sabi. I fit build your CV, write application letter, explain WAEC or JAMB topic, or research question with sources give you. Tap one service for up, or just tell me wetin you need.",
     notEnough: "Your free credits don finish for today. Dem go refresh tomorrow. For phase 2, staking SENT go give you more daily credits.",
     receiptTitle: "Task receipt",
     copy: "Copy result", download: "Download .txt", copied: "Copied",
@@ -177,7 +177,7 @@ var LANGUAGES = [
 ];
 
 STRINGS.fr = {
-  brandSub: "IA du quotidien, Pidgin et langues du monde",
+  brandSub: "Sentient Front Door",
   introTitle: "De quoi avez-vous besoin aujourd'hui ?",
   introText: "Aide gratuite pour les taches qui comptent : CV, lettre de candidature, sujets d'examen. Concu pour les telephones simples et les mauvais reseaux. Aucune inscription, et dans cette demo rien ne quitte votre telephone.",
   creditLabel: "Credits gratuits du jour", creditLeft: "sur 20 restants",
@@ -191,11 +191,11 @@ STRINGS.fr = {
   stakeNote: "Taux d'exemple uniquement. Les vrais taux suivront le prix SENT en direct au lancement de la phase 2.",
   footText: "Demo open source. Vos reponses restent sur votre telephone. Les recus prouvent chaque tache terminee.",
   placeholder: "Ecrivez ici...",
-  welcome: "Bienvenue sur Sentient Front Door. Je peux creer votre CV, ecrire une lettre de candidature ou expliquer un sujet WAEC ou JAMB. Touchez un service ci-dessus. Note : les questions guidees sont completes en Pidgin et en anglais dans cette demo.",
+  welcome: "Bienvenue sur Sabi. Je peux creer votre CV, ecrire une lettre de candidature ou expliquer un sujet WAEC ou JAMB. Touchez un service ci-dessus. Note : les questions guidees sont completes en Pidgin et en anglais dans cette demo.",
   receiptTitle: "Recu de tache", copy: "Copier le resultat", download: "Telecharger .txt", copied: "Copie", showAnswer: "Voir la reponse"
 };
 STRINGS.es = {
-  brandSub: "IA diaria, Pidgin e idiomas del mundo",
+  brandSub: "Sentient Front Door",
   introTitle: "Que necesitas hoy?",
   introText: "Ayuda gratuita para las tareas que importan: CV, carta de solicitud, temas de examen. Hecho para telefonos sencillos y mala red. Sin registro, y en esta demo nada sale de tu telefono.",
   creditLabel: "Creditos gratis diarios", creditLeft: "de 20 restantes",
@@ -209,11 +209,11 @@ STRINGS.es = {
   stakeNote: "Tasas de ejemplo. Las tasas reales seguiran el precio SENT en vivo en la fase 2.",
   footText: "Demo de codigo abierto. Tus respuestas quedan en tu telefono. Los recibos prueban cada tarea.",
   placeholder: "Escribe aqui...",
-  welcome: "Bienvenido a Sentient Front Door. Puedo crear tu CV, escribir una carta o explicar un tema WAEC o JAMB. Toca un servicio arriba. Nota: las preguntas guiadas estan completas en Pidgin e ingles en esta demo.",
+  welcome: "Bienvenido a Sabi. Puedo crear tu CV, escribir una carta o explicar un tema WAEC o JAMB. Toca un servicio arriba. Nota: las preguntas guiadas estan completas en Pidgin e ingles en esta demo.",
   receiptTitle: "Recibo de tarea", copy: "Copiar resultado", download: "Descargar .txt", copied: "Copiado", showAnswer: "Ver respuesta"
 };
 STRINGS.ar = {
-  brandSub: "ذكاء اصطناعي يومي، بيدجين ولغات العالم",
+  brandSub: "Sentient Front Door",
   introTitle: "ماذا تحتاج اليوم؟",
   introText: "مساعدة مجانية للمهام المهمة: السيرة الذاتية، خطاب التقديم، مواضيع الامتحان. مصمم للهواتف البسيطة والشبكات الضعيفة. بدون تسجيل، وفي هذا العرض لا يغادر شيء هاتفك.",
   creditLabel: "الرصيد المجاني اليومي", creditLeft: "من 20 متبقيا",
@@ -227,11 +227,11 @@ STRINGS.ar = {
   stakeNote: "الأسعار أمثلة فقط. الأسعار الحقيقية ستتبع سعر SENT المباشر في المرحلة الثانية.",
   footText: "عرض مفتوح المصدر. إجاباتك تبقى على هاتفك. الإيصالات تثبت كل مهمة.",
   placeholder: "اكتب هنا...",
-  welcome: "مرحبا بك في Sentient Front Door. أستطيع إنشاء سيرتك الذاتية أو كتابة خطاب تقديم أو شرح موضوع امتحان. اضغط خدمة في الأعلى. ملاحظة: الأسئلة الموجهة كاملة بالبيدجين والإنجليزية في هذا العرض.",
+  welcome: "مرحبا بك في Sabi. أستطيع إنشاء سيرتك الذاتية أو كتابة خطاب تقديم أو شرح موضوع امتحان. اضغط خدمة في الأعلى. ملاحظة: الأسئلة الموجهة كاملة بالبيدجين والإنجليزية في هذا العرض.",
   receiptTitle: "إيصال المهمة", copy: "نسخ النتيجة", download: "تنزيل .txt", copied: "تم النسخ", showAnswer: "إظهار الإجابة"
 };
 STRINGS.pt = {
-  brandSub: "IA do dia a dia, Pidgin e linguas do mundo",
+  brandSub: "Sentient Front Door",
   introTitle: "Do que voce precisa hoje?",
   introText: "Ajuda gratuita para as tarefas que importam: CV, carta de candidatura, temas de exame. Feito para telemoveis simples e rede fraca. Sem registo, e nesta demo nada sai do seu telemovel.",
   creditLabel: "Creditos gratis diarios", creditLeft: "de 20 restantes",
@@ -245,11 +245,11 @@ STRINGS.pt = {
   stakeNote: "Taxas de exemplo. As taxas reais seguirao o preco SENT ao vivo na fase 2.",
   footText: "Demo open source. As suas respostas ficam no telemovel. Os recibos provam cada tarefa.",
   placeholder: "Escreva aqui...",
-  welcome: "Bem-vindo ao Sentient Front Door. Posso criar o seu CV, escrever uma carta ou explicar um tema WAEC ou JAMB. Toque num servico acima. Nota: as perguntas guiadas estao completas em Pidgin e ingles nesta demo.",
+  welcome: "Bem-vindo ao Sabi. Posso criar o seu CV, escrever uma carta ou explicar um tema WAEC ou JAMB. Toque num servico acima. Nota: as perguntas guiadas estao completas em Pidgin e ingles nesta demo.",
   receiptTitle: "Recibo da tarefa", copy: "Copiar resultado", download: "Baixar .txt", copied: "Copiado", showAnswer: "Ver resposta"
 };
 STRINGS.hi = {
-  brandSub: "रोज़ की AI, पिजिन और दुनिया की भाषाएँ",
+  brandSub: "Sentient Front Door",
   introTitle: "आज आपको क्या चाहिए?",
   introText: "महत्वपूर्ण कामों के लिए मुफ्त मदद: CV, आवेदन पत्र, परीक्षा के विषय। सस्ते फोन और खराब नेटवर्क के लिए बना है। कोई साइन अप नहीं, और इस डेमो में कुछ भी आपके फोन से बाहर नहीं जाता।",
   creditLabel: "रोज़ के मुफ्त क्रेडिट", creditLeft: "में से 20 बचे",
@@ -263,12 +263,12 @@ STRINGS.hi = {
   stakeNote: "दरें केवल उदाहरण हैं। असली दरें चरण 2 में लाइव SENT कीमत पर होंगी।",
   footText: "ओपन सोर्स डेमो। आपके जवाब आपके फोन पर रहते हैं। रसीदें हर काम का प्रमाण हैं।",
   placeholder: "यहाँ लिखें...",
-  welcome: "Sentient Front Door में स्वागत है। मैं आपका CV बना सकता हूं, आवेदन पत्र लिख सकता हूं या परीक्षा विषय समझा सकता हूं। ऊपर कोई सेवा चुनें। नोट: गाइडेड सवाल इस डेमो में पिजिन और अंग्रेजी में पूरे हैं।",
+  welcome: "Sabi में स्वागत है। मैं आपका CV बना सकता हूं, आवेदन पत्र लिख सकता हूं या परीक्षा विषय समझा सकता हूं। ऊपर कोई सेवा चुनें। नोट: गाइडेड सवाल इस डेमो में पिजिन और अंग्रेजी में पूरे हैं।",
   receiptTitle: "कार्य रसीद", copy: "परिणाम कॉपी करें", download: ".txt डाउनलोड", copied: "कॉपी हुआ", showAnswer: "उत्तर देखें"
 };
 
 STRINGS.zh = {
-  brandSub: "日常 AI，皮钦语与世界语言",
+  brandSub: "Sentient Front Door",
   introTitle: "你今天需要什么？",
   introText: "为重要任务提供免费帮助：简历、申请信、考试主题。为廉价手机和差网络而建。无需注册，本演示中没有任何内容离开你的手机。",
   creditLabel: "每日免费积分", creditLeft: "共 20，剩余",
@@ -282,11 +282,11 @@ STRINGS.zh = {
   stakeNote: "费率仅为示例。真实费率将在第二阶段跟随 SENT 实时价格。",
   footText: "开源演示。你的回答留在你的手机上。收据证明每个完成的任务。",
   placeholder: "在此输入...",
-  welcome: "欢迎使用 Sentient Front Door。我可以帮你制作简历、写申请信或讲解 WAEC 或 JAMB 主题。点击上方服务。注意：本演示中引导问题以皮钦语和英语完整提供。",
+  welcome: "欢迎使用 Sabi。我可以帮你制作简历、写申请信或讲解 WAEC 或 JAMB 主题。点击上方服务。注意：本演示中引导问题以皮钦语和英语完整提供。",
   receiptTitle: "任务收据", copy: "复制结果", download: "下载 .txt", copied: "已复制", showAnswer: "显示答案"
 };
 STRINGS.ru = {
-  brandSub: "Повседневный ИИ, пиджин и языки мира",
+  brandSub: "Sentient Front Door",
   introTitle: "Что вам нужно сегодня?",
   introText: "Бесплатная помощь с важными задачами: резюме, заявление, темы экзаменов. Сделано для дешевых телефонов и плохой сети. Без регистрации, и в этой демо-версии ничего не покидает ваш телефон.",
   creditLabel: "Ежедневные бесплатные кредиты", creditLeft: "из 20 осталось",
@@ -300,11 +300,11 @@ STRINGS.ru = {
   stakeNote: "Ставки только пример. Реальные ставки будут следовать живой цене SENT во второй фазе.",
   footText: "Открытая демо-версия. Ваши ответы остаются на телефоне. Чеки подтверждают каждую задачу.",
   placeholder: "Пишите здесь...",
-  welcome: "Добро пожаловать в Sentient Front Door. Я могу составить резюме, написать заявление или разобрать тему WAEC или JAMB. Нажмите услугу выше. Примечание: вопросы с подсказками полны на пиджине и английском в этой демо-версии.",
+  welcome: "Добро пожаловать в Sabi. Я могу составить резюме, написать заявление или разобрать тему WAEC или JAMB. Нажмите услугу выше. Примечание: вопросы с подсказками полны на пиджине и английском в этой демо-версии.",
   receiptTitle: "Чек задачи", copy: "Копировать результат", download: "Скачать .txt", copied: "Скопировано", showAnswer: "Показать ответ"
 };
 STRINGS.tr = {
-  brandSub: "Gunluk AI, Pidgin ve dunya dilleri",
+  brandSub: "Sentient Front Door",
   introTitle: "Bugun neye ihtiyacin var?",
   introText: "Onemli isler icin ucretsiz yardim: CV, basvuru mektubu, sinav konulari. Ucuz telefonlar ve kotu ag icin yapildi. Kayit yok ve bu demoda hicbir sey telefonundan cikmaz.",
   creditLabel: "Gunluk ucretsiz kredi", creditLeft: "20 krediden kalan",
@@ -318,11 +318,11 @@ STRINGS.tr = {
   stakeNote: "Oranlar sadece ornek. Gercek oranlar ikinci fazda canli SENT fiyatini izleyecek.",
   footText: "Acik kaynak demo. Cevaplarin telefonunda kalir. Makbuzlar her gorevi kanitlar.",
   placeholder: "Buraya yaz...",
-  welcome: "Sentient Front Door hos geldin. CV hazirlayabilir, basvuru mektubu yazabilir veya WAEC ya da JAMB konusu anlatabilirim. Yukaridan bir hizmet sec. Not: yonlendirmeli sorular bu demoda Pidgin ve Ingilizce tamdir.",
+  welcome: "Sabi hos geldin. CV hazirlayabilir, basvuru mektubu yazabilir veya WAEC ya da JAMB konusu anlatabilirim. Yukaridan bir hizmet sec. Not: yonlendirmeli sorular bu demoda Pidgin ve Ingilizce tamdir.",
   receiptTitle: "Gorev makbuzu", copy: "Sonucu kopyala", download: ".txt indir", copied: "Kopyalandi", showAnswer: "Cevabi goster"
 };
 STRINGS.vi = {
-  brandSub: "AI hang ngay, Pidgin va ngon ngu the gioi",
+  brandSub: "Sentient Front Door",
   introTitle: "Hom nay ban can gi?",
   introText: "Tro giup mien phi cho cac viec quan trong: CV, thu xin viec, chu de thi. Lam cho dien thoai re va mang yeu. Khong dang ky, va trong ban demo nay khong co gi roi khoi dien thoai cua ban.",
   creditLabel: "Tin dung mien phi hang ngay", creditLeft: "tren 20 con lai",
@@ -336,11 +336,11 @@ STRINGS.vi = {
   stakeNote: "Ty le chi la vi du. Ty le that se theo gia SENT truc tiep o giai doan 2.",
   footText: "Demo ma nguon mo. Cau tra loi o lai tren dien thoai. Bien lai chung minh moi nhiem vu.",
   placeholder: "Go vao day...",
-  welcome: "Chao mung den Sentient Front Door. Toi co the tao CV, viet thu xin viec hoac giai thich chu de WAEC hay JAMB. Cham vao dich vu o tren. Luu y: cau hoi huong dan day du bang Pidgin va tieng Anh trong ban demo nay.",
+  welcome: "Chao mung den Sabi. Toi co the tao CV, viet thu xin viec hoac giai thich chu de WAEC hay JAMB. Cham vao dich vu o tren. Luu y: cau hoi huong dan day du bang Pidgin va tieng Anh trong ban demo nay.",
   receiptTitle: "Bien lai nhiem vu", copy: "Sao chep ket qua", download: "Tai .txt", copied: "Da sao chep", showAnswer: "Xem dap an"
 };
 STRINGS.id = {
-  brandSub: "AI harian, Pidgin dan bahasa dunia",
+  brandSub: "Sentient Front Door",
   introTitle: "Apa yang kamu butuhkan hari ini?",
   introText: "Bantuan gratis untuk tugas penting: CV, surat lamaran, topik ujian. Dibuat untuk ponsel murah dan jaringan buruk. Tanpa daftar, dan dalam demo ini tidak ada yang keluar dari ponselmu.",
   creditLabel: "Kredit gratis harian", creditLeft: "dari 20 tersisa",
@@ -354,7 +354,7 @@ STRINGS.id = {
   stakeNote: "Tarif hanya contoh. Tarif nyata akan mengikuti harga SENT langsung di fase 2.",
   footText: "Demo open source. Jawabanmu tetap di ponsel. Kuitansi membuktikan setiap tugas.",
   placeholder: "Ketik di sini...",
-  welcome: "Selamat datang di Sentient Front Door. Saya bisa membuat CV, menulis surat lamaran, atau menjelaskan topik WAEC atau JAMB. Ketuk layanan di atas. Catatan: pertanyaan panduan lengkap dalam Pidgin dan Inggris dalam demo ini.",
+  welcome: "Selamat datang di Sabi. Saya bisa membuat CV, menulis surat lamaran, atau menjelaskan topik WAEC atau JAMB. Ketuk layanan di atas. Catatan: pertanyaan panduan lengkap dalam Pidgin dan Inggris dalam demo ini.",
   receiptTitle: "Kuitansi tugas", copy: "Salin hasil", download: "Unduh .txt", copied: "Tersalin", showAnswer: "Lihat jawaban"
 };
 
@@ -557,7 +557,7 @@ Object.assign(STRINGS.pt, { newChat: "Nova conversa", historyTitle: "Conversas",
 /* Phase 1 language wave: Bengali, Urdu, Swahili, Japanese, Korean,
    German, Italian. Main screens, agent layer and history strings. */
 STRINGS.bn = {
-  brandSub: "প্রতিদিনের AI, পিজিন ও বিশ্বের ভাষা", introTitle: "আজ আপনার কী দরকার?",
+  brandSub: "Sentient Front Door", introTitle: "আজ আপনার কী দরকার?",
   introText: "গুরুত্বপূর্ণ কাজের জন্য বিনামূল্যে সাহায্য: CV, আবেদনপত্র, পরীক্ষার বিষয়, সূত্রসহ গবেষণা। সস্তা ফোন ও দুর্বল নেটওয়ার্কের জন্য তৈরি। সাইন আপ নেই। গবেষণার প্রশ্ন সার্ভারে যায়, বাকি সব আপনার ফোনেই থাকে।",
   creditLabel: "দৈনিক ফ্রি ক্রেডিট", creditLeft: "20-এর মধ্যে বাকি",
   creditNote: "ক্রেডিট প্রতিদিন নতুন হয়। বেশি ক্রেডিটের জন্য SENT স্টেকিং ফেজ 2-তে আসছে।",
@@ -571,7 +571,7 @@ STRINGS.bn = {
   stakeNote: "হার শুধু উদাহরণ। আসল হার ফেজ 2-তে লাইভ SENT দাম অনুসরণ করবে।",
   footText: "ওপেন সোর্স ডেমো। আপনার উত্তর ফোনেই থাকে। রসিদ প্রতিটি কাজের প্রমাণ।",
   placeholder: "এখানে লিখুন...",
-  welcome: "Sentient Front Door-এ স্বাগতম। আমি CV বানাতে, আবেদনপত্র লিখতে, পরীক্ষার বিষয় বোঝাতে বা সূত্রসহ গবেষণা করতে পারি। উপরে একটি সেবা বেছে নিন, বা শুধু বলুন কী দরকার।",
+  welcome: "Sabi-এ স্বাগতম। আমি CV বানাতে, আবেদনপত্র লিখতে, পরীক্ষার বিষয় বোঝাতে বা সূত্রসহ গবেষণা করতে পারি। উপরে একটি সেবা বেছে নিন, বা শুধু বলুন কী দরকার।",
   notEnough: "আজকের ফ্রি ক্রেডিট শেষ। আগামীকাল নতুন হবে। ফেজ 2-তে SENT স্টেকিংয়ে আরও দৈনিক ক্রেডিট মিলবে।",
   receiptTitle: "কাজের রসিদ", copy: "ফলাফল কপি করুন", download: ".txt ডাউনলোড", copied: "কপি হয়েছে", showAnswer: "উত্তর দেখুন",
   agentsOnline: "5টি এজেন্ট অনলাইন, 1টি প্রিভিউতে", creditsWord: "ক্রেডিট", languageWord: "ভাষা", themeWord: "থিম",
@@ -587,7 +587,7 @@ STRINGS.bn = {
   newChat: "নতুন চ্যাট", historyTitle: "চ্যাট", roadmapBtn: "রোডম্যাপ ও SENT ক্রেডিট", deleteChat: "চ্যাট মুছুন"
 };
 STRINGS.ur = {
-  brandSub: "روزمرہ AI، پجن اور دنیا کی زبانیں", introTitle: "آج آپ کو کیا چاہیے؟",
+  brandSub: "Sentient Front Door", introTitle: "آج آپ کو کیا چاہیے؟",
   introText: "اہم کاموں کے لیے مفت مدد: CV، درخواست کا خط، امتحان کے موضوعات، حوالوں کے ساتھ تحقیق۔ سستے فون اور کمزور نیٹ ورک کے لیے بنا ہے۔ سائن اپ نہیں۔ تحقیقی سوال سرور پر جاتا ہے، باقی سب آپ کے فون پر رہتا ہے۔",
   creditLabel: "روزانہ مفت کریڈٹ", creditLeft: "20 میں سے باقی",
   creditNote: "کریڈٹ ہر دن نئے ہوتے ہیں۔ زیادہ کریڈٹ کے لیے SENT اسٹیکنگ فیز 2 میں آ رہی ہے۔",
@@ -601,7 +601,7 @@ STRINGS.ur = {
   stakeNote: "شرحیں صرف مثال ہیں۔ اصل شرحیں فیز 2 میں لائیو SENT قیمت پر ہوں گی۔",
   footText: "اوپن سورس ڈیمو۔ آپ کے جواب فون پر رہتے ہیں۔ رسیدیں ہر کام کا ثبوت ہیں۔",
   placeholder: "یہاں لکھیں...",
-  welcome: "Sentient Front Door میں خوش آمدید۔ میں CV بنا سکتا ہوں، درخواست کا خط لکھ سکتا ہوں، امتحان کا موضوع سمجھا سکتا ہوں یا حوالوں کے ساتھ تحقیق کر سکتا ہوں۔ اوپر کوئی خدمت چنیں، یا بس بتائیں کیا چاہیے۔",
+  welcome: "Sabi میں خوش آمدید۔ میں CV بنا سکتا ہوں، درخواست کا خط لکھ سکتا ہوں، امتحان کا موضوع سمجھا سکتا ہوں یا حوالوں کے ساتھ تحقیق کر سکتا ہوں۔ اوپر کوئی خدمت چنیں، یا بس بتائیں کیا چاہیے۔",
   notEnough: "آج کے مفت کریڈٹ ختم ہو گئے۔ کل نئے ملیں گے۔ فیز 2 میں SENT اسٹیکنگ سے مزید روزانہ کریڈٹ ملے گا۔",
   receiptTitle: "کام کی رسید", copy: "نتیجہ کاپی کریں", download: ".txt ڈاؤن لوڈ", copied: "کاپی ہو گیا", showAnswer: "جواب دیکھیں",
   agentsOnline: "5 ایجنٹ آن لائن، 1 جھلک میں", creditsWord: "کریڈٹ", languageWord: "زبان", themeWord: "تھیم",
@@ -617,7 +617,7 @@ STRINGS.ur = {
   newChat: "نئی چیٹ", historyTitle: "چیٹس", roadmapBtn: "روڈ میپ اور SENT کریڈٹ", deleteChat: "چیٹ حذف کریں"
 };
 STRINGS.sw = {
-  brandSub: "AI ya kila siku, Pidgin na lugha za dunia", introTitle: "Unahitaji nini leo?",
+  brandSub: "Sentient Front Door", introTitle: "Unahitaji nini leo?",
   introText: "Msaada wa bure kwa kazi muhimu: CV, barua ya maombi, mada za mtihani, utafiti wenye vyanzo. Imetengenezwa kwa simu za bei nafuu na mtandao dhaifu. Hakuna kujisajili. Swali la utafiti huenda kwenye seva, mengine hubaki kwenye simu yako.",
   creditLabel: "Krediti za bure za kila siku", creditLeft: "kati ya 20 zimebaki",
   creditNote: "Krediti hujazwa kila siku. Kuweka SENT kwa krediti zaidi kunakuja awamu ya 2.",
@@ -631,7 +631,7 @@ STRINGS.sw = {
   stakeNote: "Viwango ni mifano tu. Viwango halisi vitafuata bei ya SENT moja kwa moja awamu ya 2.",
   footText: "Demo ya chanzo huria. Majibu yako hubaki kwenye simu. Risiti huthibitisha kila kazi.",
   placeholder: "Andika hapa...",
-  welcome: "Karibu Sentient Front Door. Naweza kutengeneza CV, kuandika barua ya maombi, kuelezea mada ya mtihani, au kutafiti swali lenye vyanzo. Gusa huduma hapo juu, au niambie unachohitaji.",
+  welcome: "Karibu Sabi. Naweza kutengeneza CV, kuandika barua ya maombi, kuelezea mada ya mtihani, au kutafiti swali lenye vyanzo. Gusa huduma hapo juu, au niambie unachohitaji.",
   notEnough: "Krediti zako za bure za leo zimeisha. Zitakujazwa kesho. Awamu ya 2, kuweka SENT kutakupa krediti zaidi kila siku.",
   receiptTitle: "Risiti ya kazi", copy: "Nakili matokeo", download: "Pakua .txt", copied: "Imenakiliwa", showAnswer: "Onyesha jibu",
   agentsOnline: "Mawakala 5 mtandaoni, 1 hakikisho", creditsWord: "krediti", languageWord: "Lugha", themeWord: "Mandhari",
@@ -647,7 +647,7 @@ STRINGS.sw = {
   newChat: "Mazungumzo mapya", historyTitle: "Mazungumzo", roadmapBtn: "Ramani na krediti za SENT", deleteChat: "Futa mazungumzo"
 };
 STRINGS.ja = {
-  brandSub: "毎日のAI、ピジン語と世界の言語", introTitle: "今日は何が必要ですか？",
+  brandSub: "Sentient Front Door", introTitle: "今日は何が必要ですか？",
   introText: "大切な作業のための無料サポート：履歴書、応募レター、試験テーマ、出典付きリサーチ。安いスマホと弱い回線のために作られました。登録不要。リサーチの質問はサーバーへ送られ、それ以外はスマホ内に残ります。",
   creditLabel: "毎日の無料クレジット", creditLeft: "20のうち残り",
   creditNote: "クレジットは毎日更新されます。SENTステーキングで追加クレジットはフェーズ2で登場します。",
@@ -661,7 +661,7 @@ STRINGS.ja = {
   stakeNote: "レートは例です。実際のレートはフェーズ2でSENTのライブ価格に従います。",
   footText: "オープンソースデモ。回答はスマホ内に残ります。レシートがすべてのタスクを証明します。",
   placeholder: "ここに入力...",
-  welcome: "Sentient Front Doorへようこそ。履歴書作成、応募レター、試験テーマの解説、出典付きリサーチができます。上のサービスをタップするか、必要なことを教えてください。",
+  welcome: "Sabiへようこそ。履歴書作成、応募レター、試験テーマの解説、出典付きリサーチができます。上のサービスをタップするか、必要なことを教えてください。",
   notEnough: "今日の無料クレジットは終了しました。明日更新されます。フェーズ2ではSENTステーキングで毎日のクレジットが増えます。",
   receiptTitle: "タスクレシート", copy: "結果をコピー", download: ".txtをダウンロード", copied: "コピーしました", showAnswer: "答えを表示",
   agentsOnline: "エージェント5台オンライン、1台プレビュー", creditsWord: "クレジット", languageWord: "言語", themeWord: "テーマ",
@@ -677,7 +677,7 @@ STRINGS.ja = {
   newChat: "新しいチャット", historyTitle: "チャット", roadmapBtn: "ロードマップとSENTクレジット", deleteChat: "チャットを削除"
 };
 STRINGS.ko = {
-  brandSub: "일상 AI, 피진어와 세계 언어", introTitle: "오늘 무엇이 필요하신가요?",
+  brandSub: "Sentient Front Door", introTitle: "오늘 무엇이 필요하신가요?",
   introText: "중요한 작업을 위한 무료 도움: 이력서, 지원서, 시험 주제, 출처 포함 리서치. 저렴한 휴대폰과 약한 네트워크를 위해 만들었습니다. 가입 불필요. 리서치 질문은 서버로 가고, 나머지는 휴대폰에 남습니다.",
   creditLabel: "매일 무료 크레딧", creditLeft: "20개 중 남음",
   creditNote: "크레딧은 매일 새로 채워집니다. SENT 스테이킹으로 추가 크레딧은 2단계에 옵니다.",
@@ -691,7 +691,7 @@ STRINGS.ko = {
   stakeNote: "요율은 예시입니다. 실제 요율은 2단계에서 SENT 실시간 가격을 따릅니다.",
   footText: "오픈소스 데모. 답변은 휴대폰에 남습니다. 영수증이 모든 작업을 증명합니다.",
   placeholder: "여기에 입력...",
-  welcome: "Sentient Front Door에 오신 것을 환영합니다. 이력서 작성, 지원서, 시험 주제 설명, 출처 포함 리서치를 할 수 있습니다. 위 서비스를 누르거나 필요한 것을 말씀해 주세요.",
+  welcome: "Sabi에 오신 것을 환영합니다. 이력서 작성, 지원서, 시험 주제 설명, 출처 포함 리서치를 할 수 있습니다. 위 서비스를 누르거나 필요한 것을 말씀해 주세요.",
   notEnough: "오늘의 무료 크레딧이 끝났습니다. 내일 새로 채워집니다. 2단계에서는 SENT 스테이킹으로 매일 크레딧이 늘어납니다.",
   receiptTitle: "작업 영수증", copy: "결과 복사", download: ".txt 다운로드", copied: "복사됨", showAnswer: "답 보기",
   agentsOnline: "에이전트 5개 온라인, 1개 미리보기", creditsWord: "크레딧", languageWord: "언어", themeWord: "테마",
@@ -707,7 +707,7 @@ STRINGS.ko = {
   newChat: "새 채팅", historyTitle: "채팅", roadmapBtn: "로드맵과 SENT 크레딧", deleteChat: "채팅 삭제"
 };
 STRINGS.de = {
-  brandSub: "KI für den Alltag, Pidgin und Weltsprachen", introTitle: "Was brauchst du heute?",
+  brandSub: "Sentient Front Door", introTitle: "Was brauchst du heute?",
   introText: "Kostenlose Hilfe für wichtige Aufgaben: Lebenslauf, Bewerbungsschreiben, Prüfungsthemen, Recherche mit Quellen. Gebaut für günstige Telefone und schlechtes Netz. Keine Anmeldung. Recherche-Fragen gehen an den Server, alles andere bleibt auf deinem Telefon.",
   creditLabel: "Tägliche Gratis-Credits", creditLeft: "von 20 übrig",
   creditNote: "Credits erneuern sich jeden Tag. SENT-Staking für mehr Credits kommt in Phase 2.",
@@ -721,7 +721,7 @@ STRINGS.de = {
   stakeNote: "Sätze sind nur Beispiele. Echte Sätze folgen in Phase 2 dem Live-SENT-Preis.",
   footText: "Open-Source-Demo. Deine Antworten bleiben auf dem Telefon. Belege beweisen jede Aufgabe.",
   placeholder: "Hier tippen...",
-  welcome: "Willkommen bei Sentient Front Door. Ich kann deinen Lebenslauf bauen, ein Bewerbungsschreiben verfassen, ein Prüfungsthema erklären oder eine Frage mit Quellen recherchieren. Tippe oben auf einen Dienst oder sag mir einfach, was du brauchst.",
+  welcome: "Willkommen bei Sabi. Ich kann deinen Lebenslauf bauen, ein Bewerbungsschreiben verfassen, ein Prüfungsthema erklären oder eine Frage mit Quellen recherchieren. Tippe oben auf einen Dienst oder sag mir einfach, was du brauchst.",
   notEnough: "Deine Gratis-Credits für heute sind aufgebraucht. Sie erneuern sich morgen. In Phase 2 gibt SENT-Staking mehr tägliche Credits.",
   receiptTitle: "Aufgabenbeleg", copy: "Ergebnis kopieren", download: ".txt herunterladen", copied: "Kopiert", showAnswer: "Antwort zeigen",
   agentsOnline: "5 Agenten online, 1 in Vorschau", creditsWord: "Credits", languageWord: "Sprache", themeWord: "Design",
@@ -737,7 +737,7 @@ STRINGS.de = {
   newChat: "Neuer Chat", historyTitle: "Chats", roadmapBtn: "Roadmap und SENT-Credits", deleteChat: "Chat löschen"
 };
 STRINGS.it = {
-  brandSub: "AI quotidiana, Pidgin e lingue del mondo", introTitle: "Di cosa hai bisogno oggi?",
+  brandSub: "Sentient Front Door", introTitle: "Di cosa hai bisogno oggi?",
   introText: "Aiuto gratuito per i compiti importanti: CV, lettera di candidatura, argomenti d'esame, ricerca con fonti. Creato per telefoni economici e rete debole. Nessuna registrazione. Le domande di ricerca vanno al server, tutto il resto resta sul tuo telefono.",
   creditLabel: "Crediti gratuiti giornalieri", creditLeft: "di 20 rimasti",
   creditNote: "I crediti si rinnovano ogni giorno. Lo staking di SENT per più crediti arriva nella fase 2.",
@@ -751,7 +751,7 @@ STRINGS.it = {
   stakeNote: "Le tariffe sono solo esempi. Le tariffe reali seguiranno il prezzo SENT live nella fase 2.",
   footText: "Demo open source. Le tue risposte restano sul telefono. Le ricevute provano ogni compito.",
   placeholder: "Scrivi qui...",
-  welcome: "Benvenuto su Sentient Front Door. Posso creare il tuo CV, scrivere una lettera di candidatura, spiegare un argomento d'esame o ricercare una domanda con fonti. Tocca un servizio sopra o dimmi cosa ti serve.",
+  welcome: "Benvenuto su Sabi. Posso creare il tuo CV, scrivere una lettera di candidatura, spiegare un argomento d'esame o ricercare una domanda con fonti. Tocca un servizio sopra o dimmi cosa ti serve.",
   notEnough: "I tuoi crediti gratuiti di oggi sono finiti. Si rinnovano domani. Nella fase 2, lo staking di SENT darà più crediti giornalieri.",
   receiptTitle: "Ricevuta del compito", copy: "Copia risultato", download: "Scarica .txt", copied: "Copiato", showAnswer: "Mostra risposta",
   agentsOnline: "5 agenti online, 1 in anteprima", creditsWord: "crediti", languageWord: "Lingua", themeWord: "Tema",
@@ -1308,9 +1308,9 @@ var GUIDED = {
    caveat remains. Research questions go to the server, voice uses the
    browser speech service where supported, everything else stays on
    the phone. */
-STRINGS.en.welcome = "Welcome to Sentient Front Door. I can build your CV, write an application letter, explain a WAEC or JAMB topic, or research a question with live sources. Tap a service above, use the microphone to speak, or just tell me what you need.";
+STRINGS.en.welcome = "Welcome to Sabi. I can build your CV, write an application letter, explain a WAEC or JAMB topic, or research a question with live sources. Tap a service above, use the microphone to speak, or just tell me what you need.";
 STRINGS.en.introText = "Free help for the tasks that matter: CV, application letter, exam topics, research with live sources, voice notes in your language. Built for cheap phones and bad network. No sign up. Research questions go to the server, everything else stays on your phone.";
-STRINGS.pcm.welcome = "Welcome to Sentient Front Door. I fit build your CV, write application letter, explain WAEC or JAMB topic, or research question with live sources give you. Tap one service for up, use microphone talk, or just tell me wetin you need.";
+STRINGS.pcm.welcome = "Welcome to Sabi. I fit build your CV, write application letter, explain WAEC or JAMB topic, or research question with live sources give you. Tap one service for up, use microphone talk, or just tell me wetin you need.";
 STRINGS.pcm.introText = "Free help for the tasks wey matter: CV, application letter, exam topics, research with live sources, voice notes for your language. E dey work for cheap phone, even when network no good. No sign up. Research question dey go server, everything else dey stay for your phone.";
 ["zh", "ru", "hi", "tr", "vi", "id", "ar", "fr", "es", "pt"].forEach(function (code) {
   if (STRINGS[code] && STRINGS[code].welcome) {

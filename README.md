@@ -1,10 +1,10 @@
-# Sentient Front Door
+# Sabi (Sentient Front Door)
 
 Free daily-need AI chat in Pidgin and world languages, built for cheap phones and bad network. Open source, lightweight, and honest about what each phase does.
 
 ## About
 
-Sentient Front Door is an open source front door for everyday AI help. It serves people the market skipped: a job seeker who needs a CV today, a student revising for WAEC or JAMB on a cheap Android phone, a trader who needs a formal letter without paying a cafe. The chat opens in Pidgin for Nigeria, with nineteen languages in the picker: Chinese, Russian, Hindi, Turkish, Vietnamese, Indonesian, Arabic, French, Spanish, Portuguese, Bengali, Urdu, Swahili, Japanese, Korean, German, Italian and English, ordered to prioritise languages of crypto-restricted and crypto-negative countries. Later phases add SENT staking for daily credits, burn for extra credits, agent transactions through MCP tools, an MPC wallet with spending limits, and signed receipts for every paid action. The code is open, the product runs on hardware people actually own, guided answers stay on the phone, and research questions go to the server for live answers with sources.
+Sabi is an open source front door for everyday AI help. It serves people the market skipped: a job seeker who needs a CV today, a student revising for WAEC or JAMB on a cheap Android phone, a trader who needs a formal letter without paying a cafe. The chat opens in Pidgin for Nigeria, with nineteen languages in the picker: Chinese, Russian, Hindi, Turkish, Vietnamese, Indonesian, Arabic, French, Spanish, Portuguese, Bengali, Urdu, Swahili, Japanese, Korean, German, Italian and English, ordered to prioritise languages of crypto-restricted and crypto-negative countries. Later phases add SENT staking for daily credits, burn for extra credits, agent transactions through MCP tools, an MPC wallet with spending limits, and signed receipts for every paid action. The code is open, the product runs on hardware people actually own, guided answers stay on the phone, and research questions go to the server for live answers with sources.
 
 Suggested repository description: Open source daily-need AI chat in Pidgin and world languages, built for cheap phones, with SENT stake and burn credits in later phases.
 
@@ -60,24 +60,33 @@ Research goes live when a model provider key is set in the hosting
 environment. Keys live only in environment variables, never in code.
 See .env.example for the names:
 
-- FREEAI_API_KEY: free.ai key, checked first. A free account at
+- GROQ_API_KEY: Groq free tier, checked first for speed.
+  Default model openai/gpt-oss-120b, override with GROQ_MODEL.
+  Free limits are per account and change over time.
+- CEREBRAS_API_KEY: Cerebras free tier, checked second.
+  Default model llama-3.3-70b, override with CEREBRAS_MODEL.
+- FREEAI_API_KEY: free.ai key, checked third. A free account at
   free.ai gives 30,000 free tokens a day, so live research can run
   at zero cost for the demo and first users. Default model qwen3-8b,
   override with FREEAI_MODEL.
-- OPENROUTER_API_KEY or FIREWORKS_API_KEY: paid model provider
-  keys, used only when no free.ai key is set.
-- SEARCH_API_KEY: optional Tavily-style search key. Without it,
+- OPENROUTER_API_KEY or FIREWORKS_API_KEY: further model provider
+  keys, used when earlier providers are absent or fail.
+- SEARCH_API_KEY: optional keyed search provider. Without it,
   research still searches live sources keylessly through Wikipedia
   and DuckDuckGo, with coverage labelled honestly. The keyed
   provider only upgrades coverage, for example breaking news.
 - MODEL_SMALL, MODEL_STANDARD, MODEL_DEEP: optional model
-  overrides for the paid providers.
+  overrides for the OpenRouter and Fireworks providers.
+
+Every provider is optional and env-only. Absence, timeout or
+failure falls through to the next provider, then to labelled
+demo mode, so the app works unchanged with no new keys. The
+answer note names the provider that actually answered.
 
 On Vercel, set these in Project, Settings, Environment Variables,
 then redeploy. Never commit a real key to code or git. The free.ai
 daily allowance is shared across all users of the key, so the cost
-governor caps stay hard and provider failure falls back to labelled
-demo mode instead of breaking.
+governor caps stay hard.
 
 Cost governor: credits spent choose the model tier, with hard caps on
 question length, sub-questions, sources, output size and timeout.

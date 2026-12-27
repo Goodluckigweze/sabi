@@ -230,7 +230,7 @@
       renderHistory();
     }
     var head = document.getElementById("chatTitle");
-    if (head) head.textContent = chat && chat.title ? chat.title : "Sentient Front Door";
+    if (head) head.textContent = chat && chat.title ? chat.title : "Sabi";
   }
   function renderHistory() {
     var list = document.getElementById("historyList");
@@ -289,7 +289,7 @@
     chatLog.innerHTML = sanitizeHistoryHtml(chat.html);
     updateEmptyState();
     renderHistory();
-    setChatTitle(chat.title || "Sentient Front Door");
+    setChatTitle(chat.title || "Sabi");
     closeDrawer();
     scrollChat();
   }
@@ -303,7 +303,7 @@
     updateEmptyState();
     persistChats();
     renderHistory();
-    setChatTitle("Sentient Front Door");
+    setChatTitle("Sabi");
     closeDrawer();
     chatInput.focus();
   }
@@ -1075,7 +1075,7 @@
     var latest = chats.slice().sort(function (a, b) { return b.ts - a.ts; })[0];
     currentChatId = latest.id;
     chatLog.innerHTML = sanitizeHistoryHtml(latest.html);
-    setChatTitle(latest.title || "Sentient Front Door");
+    setChatTitle(latest.title || "Sabi");
   } else {
     var first = { id: "c" + Date.now().toString(36), title: "New chat", ts: Date.now(), html: "" };
     chats.unshift(first);
