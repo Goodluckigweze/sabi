@@ -236,15 +236,34 @@
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = setTimeout(saveCurrentChat, 250);
   }
-  function setChatTitle(title) {
+  function chatHasContent(chat) {
+    return !!chat && String(chat.html || "").replace(/<[^>]*>/g, "").trim().length > 0;
+  }
+  /* Empty chats must never pile up in history: a blank row that
+     reopens to a blank screen reads as lost history. Keep only
+     the chat on screen plus chats with real content. */
+  function pruneEmptyChats() {
+    chats = chats.filter(function (c) { return c.id === currentChatId || chatHasContent(c); });
+  }
+  function updateChatHeader() {
     var chat = currentChat();
-    if (chat && (!chat.title || chat.title === "New chat")) {
+    var head = document.getElementById("chatTitle");
+    if (head) head.textContent = chat && chat.title && chat.title !== "New chat" ? chat.title : "Sabi";
+  }
+  /* provisional titles (the agent name when a service starts) are
+     replaced by the first thing the user actually says, so every
+     history row names its own conversation. Header text is not a
+     title: writing "Sabi" into chat.title here used to freeze
+     every new chat with that name and block real titles. */
+  function setChatTitle(title, provisional) {
+    var chat = currentChat();
+    if (chat && (!chat.title || chat.title === "New chat" || (chat.titleProvisional && !provisional))) {
       chat.title = String(title).slice(0, 48);
+      chat.titleProvisional = !!provisional;
       persistChats();
       renderHistory();
     }
-    var head = document.getElementById("chatTitle");
-    if (head) head.textContent = chat && chat.title ? chat.title : "Sabi";
+    updateChatHeader();
   }
   function renderHistory() {
     var list = document.getElementById("historyList");
@@ -256,7 +275,7 @@
       var open = document.createElement("button");
       open.type = "button";
       open.className = "history-open";
-      open.textContent = chat.title || "New chat";
+      open.textContent = !chat.title || chat.title === "New chat" ? t("newChat") : chat.title;
       open.addEventListener("click", function () { openChat(chat.id); });
       var del = document.createElement("button");
       del.type = "button";
@@ -303,16 +322,32 @@
     var chat = chats.filter(function (c) { return c.id === id; })[0];
     if (!chat) return;
     currentChatId = id;
+    pruneEmptyChats();
     resetConversationState();
     chatLog.innerHTML = sanitizeHistoryHtml(chat.html);
     updateEmptyState();
+    persistChats();
     renderHistory();
-    setChatTitle(chat.title || "Sabi");
+    updateChatHeader();
     closeDrawer();
     scrollChat();
   }
   function newChat() {
     saveCurrentChat();
+    pruneEmptyChats();
+    /* Already on a blank chat: reuse it instead of stacking
+       another empty history row. */
+    if (currentChat() && !chatHasContent(currentChat())) {
+      resetConversationState();
+      chatLog.innerHTML = "";
+      updateEmptyState();
+      persistChats();
+      renderHistory();
+      updateChatHeader();
+      closeDrawer();
+      chatInput.focus();
+      return;
+    }
     var chat = { id: "c" + Date.now().toString(36), title: "New chat", ts: Date.now(), html: "" };
     chats.unshift(chat);
     currentChatId = chat.id;
@@ -321,19 +356,23 @@
     updateEmptyState();
     persistChats();
     renderHistory();
-    setChatTitle("Sabi");
+    updateChatHeader();
     closeDrawer();
     chatInput.focus();
   }
   function deleteChat(id) {
     chats = chats.filter(function (c) { return c.id !== id; });
-    persistChats();
     if (id === currentChatId) {
       currentChatId = null;
-      if (chats.length) { openChat(chats[0].id); return; }
+      pruneEmptyChats();
+      persistChats();
+      var next = chats.slice().sort(function (a, b) { return b.ts - a.ts; })[0];
+      if (next) { openChat(next.id); return; }
       newChat();
       return;
     }
+    pruneEmptyChats();
+    persistChats();
     renderHistory();
   }
   if (window.MutationObserver) {
@@ -671,7 +710,7 @@
     trace(t("routerName") + ": routed to " + agentName(service) + ", language " + lang + ".");
     skillTrace(service);
     trace(agentName(service) + ": on-device run started, no model spend.");
-    setChatTitle(agentName(service));
+    setChatTitle(agentName(service), true);
     if (service === "exam") { startExam(); return; }
     if (service === "research") { startResearch(); return; }
     var def = FLOWS[service];
@@ -1091,11 +1130,15 @@
   setupVoiceInput();
   applyLanguage();
   renderStake();
+  /* Drop blank rows left by older builds, and reopen the newest
+     chat with content, never a blank screen over real history. */
+  chats = chats.filter(chatHasContent);
   if (chats.length) {
     var latest = chats.slice().sort(function (a, b) { return b.ts - a.ts; })[0];
     currentChatId = latest.id;
     chatLog.innerHTML = sanitizeHistoryHtml(latest.html);
-    setChatTitle(latest.title || "Sabi");
+    persistChats();
+    updateChatHeader();
   } else {
     var first = { id: "c" + Date.now().toString(36), title: "New chat", ts: Date.now(), html: "" };
     chats.unshift(first);
