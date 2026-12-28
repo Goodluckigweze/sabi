@@ -1,0 +1,19 @@
+{
+  "name": "sabi",
+  "version": "0.1.0",
+  "description": "Sabi, the Sentient front door. Open source daily-need AI agents in Pidgin and world languages, built for cheap phones.",
+  "private": true,
+  "license": "MIT",
+  "homepage": "https://asksabi.vercel.app/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Goodluckigweze/sabi.git"
+  },
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --check app.js && node --check agents.js && node --check data.js && node --check api/research.js && node -e \"const r=require('./api/research.js'); if(typeof r.handleResearch!=='function') process.exit(1); console.log('research module ok')\""
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
